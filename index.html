@@ -215,7 +215,7 @@ let seq=0;const uid=()=>'i'+Date.now().toString(36)+(seq++).toString(36);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+n);return iso(d)};
 const BESKR='Renovering och utökning av badrum, ca 9,3 m² golvyta och 2,40 m takhöjd.\n\nI uppdraget ingår:\n– rivning av golv, väggar, tak och en innervägg\n– igensättning av dörr 90×210 och nytt sidoljus 40×190\n– nya väggar med plywood och gips, gipstak samt golv med spånskiva och rotnät\n– våtrumsmatta på golv och väggar\n– avlopp, rördragning och el\n– montering av badrumsinredning\n– bortforsling av rivningsmassor';
-const VILLKOR='Tilläggs- och ändringsarbeten som beställaren begär ingår inte i priset och debiteras efter överenskommelse.\nBetalningsvillkor 30 dagar netto. För uppdraget gäller Hantverkarformuläret 17.';
+const VILLKOR='Tilläggs- och ändringsarbeten som beställaren begär ingår inte i priset och debiteras efter överenskommelse.\nFör uppdraget gäller Hantverkarformuläret 17.';
 
 function DEF(){
  const r=(n,t,a,u,pr,x={})=>({id:uid(),n,t,a,u,pr,...x});
@@ -224,7 +224,7 @@ function DEF(){
  const S=(n,rows)=>({id:uid(),n,rows});
  return{ts:0,
  p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,marg:0,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
- o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
+ o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',betdagar:'30',pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
  sec:[
   S('Förberedelse',[A('Etablering, skyddstäckning, avstängning av vatten',3),A('Planering, inköp och materialhämtning',4)]),
   S('Rivning',[A('Rivning golv (plastmatta och underlag)',6),A('Rivning väggar (tapet, panel, skivor)',10),A('Rivning tak',4),A('Rivning innervägg inkl. dörr',6),A('Rivning befintlig inredning (bänk, skåp, tvättho)',3),A('Bärning och lastning av rivningsmassor',5)]),
@@ -241,7 +241,7 @@ function DEF(){
  ]}}
 
 const clone=o=>JSON.parse(JSON.stringify(o));
-const norm=x=>{const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})};if(!Array.isArray(x.sec))x.sec=D.sec;return x};
+const norm=x=>{if(x.o&&x.o.betdagar===undefined){const m=/Betalningsvillkor (\d+) dagar netto\.\s*/.exec(x.o.villkor||'');x.o.betdagar=m?m[1]:'30';if(m)x.o.villkor=x.o.villkor.replace(m[0],'').trim()}const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})};if(!Array.isArray(x.sec))x.sec=D.sec;return x};
 let STORE=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){STORE=false}
 let DB={jobs:{},cur:null,mall:null};
 try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&d.jobs)DB={mall:null,...d}}catch(e){}
@@ -276,7 +276,7 @@ function calc(){
  return{d,tim,dagar,R,k,ex,moms,tot,arbInk,rot,r1,r2,betala:Math.round(tot-rot),kost,tb:ex-kost}}
 
 const PF=[['lang','Längd','mm'],['bred','Bredd','mm'],['ulang','Urtag i hörnet, längd','mm'],['ubred','Urtag i hörnet, djup','mm'],['hojdmm','Takhöjd','mm'],['oppningar','Avdrag dörr/fönster','m²'],['spill','Spill','%'],['timpris','Timpris till kund','kr/h'],['timkost','Vår kostnad per timme','kr/h'],['pMat','Påslag material','%'],['pUE','Påslag UE','%'],['marg','Marginal på allt','%'],['bil','Servicebil','kr/dag'],['folk','Hantverkare på plats','st'],['dag','Timmar per dag','h'],['moms','Moms','%'],['rot','ROT-avdrag',''],['rotPers','Personer med ROT','st'],['rotPct','ROT','%'],['rotTak','ROT-tak per person','kr']];
-const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Giltig antal dagar'],['pristyp','Pristyp','sel:Fast pris|Ungefärligt pris|Löpande räkning'],['utanfor','Avtalet skrivs hos kunden eller annars utanför vår lokal (ger ångerrätt)','chk',1],
+const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Offerten giltig (dagar)'],['betdagar','Betalningsvillkor (dagar netto)'],['pristyp','Pristyp','sel:Fast pris|Ungefärligt pris|Löpande räkning'],['utanfor','Avtalet skrivs hos kunden eller annars utanför vår lokal (ger ångerrätt)','chk',1],
  ['Beställare och bostad'],['kund','Namn'],['pnr','Personnummer'],['adress','Adress','',1],['bostad','Bostadstyp','sel:Småhus|Bostadsrätt|Ägarlägenhet'],['fastighet','Fastighetsbeteckning','','',o=>o.bostad!=='Bostadsrätt'],['brfOrg','Bostadsrättsföreningens org.nr','','',o=>o.bostad==='Bostadsrätt'],['lgh','Lägenhetsnummer','','',o=>o.bostad==='Bostadsrätt'],
  ['ROT-avdrag'],['rotPers','Antal personer som delar ROT','rotp'],['kund2','Köpare 2, namn','','',()=>S.p.rotPers>=2],['pnr2','Köpare 2, personnummer','','',()=>S.p.rotPers>=2],['andel','Köpare 1:s andel av avdraget (%)','','',()=>S.p.rotPers>=2],
  ['Text på offerten'],['beskr','Uppdragsbeskrivning','area'],['villkor','Övriga villkor','area']];
@@ -340,7 +340,7 @@ function offertBody(c){
 <div class="ol">Uppdrag</div><p>${esc(o.beskr)}</p>
 <table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
 <tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala${S.p.rot?' efter ROT-avdrag':''}</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
-<div class="ol">Pris</div><p>${esc((PRIS[o.pristyp]||PRIS['Fast pris'])(c))} Offerten gäller till och med ${esc(addDays(o.datum,num(o.giltig)))}.</p>
+<div class="ol">Pris</div><p>${esc((PRIS[o.pristyp]||PRIS['Fast pris'])(c))} Offerten gäller till och med ${esc(addDays(o.datum,num(o.giltig)))}. Betalningsvillkor ${esc(show(num(o.betdagar)))} dagar netto.</p>
 ${S.p.rot?`<div class="ol">ROT-avdrag</div>${rotTxt}`:''}
 ${o.utanfor?`<div class="ol">Ångerrätt</div>${anger}`:''}
 <div class="ol">Övriga villkor</div><p>${esc(o.villkor)}</p>
