@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkyl & offert</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arbetsverktyg för hantverkare – rakt, tydligt, snabbt att fylla i
+   IDEA: snickarens kalkylblock – poster i rader, slutsumman stor överst
+   PICTURE: det levande resultatet – att betala stort, de fyra kundposterna som staplar
+   COLOUR and TYPE: petrol (våtrum) som fält, vit yta, signalröd blyertsaccent; Archivo + Public Sans
+   LAYOUT: resultatband överst, flikar Kalkyl/Kundoffert, sektioner med postrader, summeringslist i botten */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1416);--ink:light-dark(#14212a,#e6eef0);--mut:light-dark(#5b6b74,#93a5ad);--line:light-dark(#dfe5e8,#26343c);--soft:light-dark(#f2f6f7,#152026);--pet:light-dark(#0f4c5c,#0c3742);--pet2:light-dark(#0a3945,#082a33);--acc:light-dark(#d9482b,#ff7a59);--lnk:light-dark(#0f6b80,#6cc3d6);--inp:light-dark(#ffffff,#101a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{background:var(--pet);color:#fff}
+.bar1{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.ttl{font:700 clamp(22px,3vw,32px)/1.15 Archivo,sans-serif;color:#fff;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.35);padding:4px 0;flex:1 1 360px}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:4px;border-radius:12px}
+.tabs a{color:#fff;text-decoration:none;padding:0 16px;border-radius:9px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current]{background:#fff;color:#0f4c5c}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);margin:28px 0 22px;align-items:start}
+.lab{font-size:14px;opacity:.82;margin-bottom:6px}
+.big{font:800 clamp(40px,7vw,76px)/1 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap;margin-bottom:14px}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.16);font-variant-numeric:tabular-nums}
+.lines b{white-space:nowrap}
+.kp{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:7px 0}
+.kp .tr{height:14px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden}
+.kp .fl{height:100%;width:0;background:#fff;border-radius:7px;transition:width .45s ease}
+.kp .fl.a{background:var(--acc)}
+.kp b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.int{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(0,0,0,.22);border-radius:10px;padding:8px 12px;font-size:13px}
+.chip b{display:block;font:700 18px Archivo,sans-serif;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.pri{background:var(--acc);border-color:var(--acc)}
+.stat{font-size:14px;opacity:.9;margin-left:6px}
+.jl{font-size:14px;opacity:.85}
+.jsel{font:600 15px "Public Sans",sans-serif;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22);color:#fff;padding:0 10px;max-width:min(100%,340px)}
+.jsel option{color:#14212a;background:#fff}
+.acts2{display:flex;flex-wrap:wrap;gap:8px}
+.fst{font-weight:600;margin:0 0 10px}.fst.warn{color:var(--acc)}.acts2 .add{margin-top:0}
+@media print{@page{margin:14mm}body{background:#fff}.top,.dock,#oform,#v-kalkyl{display:none!important}main.band{padding:0}.ov{display:block}.paper{box-shadow:none;padding:0;position:static}}
+.card{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,24px)}
+h2{font-size:22px;margin:0 0 14px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 16px}
+.f label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.f .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--inp)}
+.f input,.f select,.f textarea,.f output{border:0;background:transparent;font:16px "Public Sans",sans-serif;color:var(--ink);padding:10px;width:100%;min-height:44px}
+.f textarea{min-height:150px;resize:vertical;line-height:1.45}
+.f .u{padding-right:10px;color:var(--mut);font-size:14px;white-space:nowrap}
+.f.calc .in{background:var(--soft);border-style:dashed}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:24px;align-items:start}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media(max-width:760px){.pc{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0;max-width:70ch}
+.sec{margin-top:32px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.sh input{font:700 22px Archivo,sans-serif;border:0;background:transparent;color:var(--ink);padding:4px 0;flex:1}
+.sh .st{font:700 18px Archivo,sans-serif;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mut);text-align:left;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+th.w-c{width:44px}th.w-t{width:9.5em}th.w-a{width:7.5em}th.w-u{width:4.6em}th.w-p{width:8em}th.w-k{width:8.5em;text-align:right}th.w-d{width:46px}
+td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{width:100%;font:16px "Public Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 8px;min-height:40px}
+td input:hover,td select:hover{border-color:var(--line)}
+td input.nr{text-align:right;font-variant-numeric:tabular-nums}
+input.lnk{color:var(--lnk);font-style:italic}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc);cursor:pointer;margin:0 6px}
+td.chk{text-align:center}
+tr.off td:not(.chk){opacity:.4}
+.sh input[type=checkbox]{flex:none;width:22px;height:22px;margin:0 4px 0 0}
+.cell{display:flex;align-items:center;gap:2px}
+.auto{border:0;background:var(--soft);color:var(--lnk);border-radius:8px;width:32px;height:32px;cursor:pointer;flex:none;font-size:16px}
+.out{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.del{border:0;background:transparent;color:var(--mut);font-size:22px;width:40px;height:40px;border-radius:8px;cursor:pointer}
+.del:hover{color:var(--acc);background:var(--soft)}
+.add{margin-top:10px;border:1px dashed var(--mut);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:0 14px;font:600 15px "Public Sans",sans-serif;cursor:pointer}
+.add:hover{border-color:var(--acc);color:var(--acc)}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.og2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-bottom:22px}
+.og2 .wide{grid-column:1/-1}
+.og2 h3{grid-column:1/-1;margin:6px 0 0;font-size:18px}
+.paper{background:#fff;color:#14212a;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 40px rgba(0,0,0,.14);padding:clamp(20px,4vw,48px);position:sticky;top:16px}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--pet2);color:#fff;padding:10px max(4vw,16px);display:flex;gap:8px 22px;flex-wrap:wrap;font-size:14px}
+.dock b{font-family:Archivo,sans-serif;font-size:16px;white-space:nowrap}
+@media(max-width:900px){.ov{grid-template-columns:minmax(0,1fr)}.paper{position:static}}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:7em minmax(0,1fr) 6.8em;gap:8px}}
+@media(max-width:600px){.og2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut);padding-top:10px}.stack td:empty{display:none}.out{padding-top:8px}}
+@media(prefers-reduced-motion:reduce){.kp .fl{transition:none}}
+</style>
+<style id="ocss"></style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top band">
+ <div class="wrap">
+  <div class="bar1">
+   <input id="titel" class="ttl" data-o="titel" aria-label="Projektnamn">
+   <nav class="tabs" aria-label="Vy"><a href="#kalkyl">Kalkyl</a><a href="#offert">Kundoffert</a></nav>
+  </div>
+  <div class="res">
+   <div>
+    <div class="lab">Kunden betalar, inkl. moms och efter ROT</div>
+    <div class="big num" id="betala">–</div>
+    <div class="lines" id="lines"></div>
+   </div>
+   <div>
+    <div class="lab">Det här ser kunden på offerten (exkl. moms)</div>
+    <div id="kps"></div>
+    <div class="int" id="int"></div>
+   </div>
+  </div>
+  <div class="acts">
+   <label class="jl" for="jobsel">Kalkyl</label>
+   <select id="jobsel" class="jsel" aria-label="Välj sparad kalkyl"></select>
+   <button class="btn" data-act="new">Ny kalkyl</button>
+   <button class="btn" data-act="dup">Kopiera</button>
+   <button class="btn" data-act="delj">Ta bort</button>
+   <button class="btn" data-act="install" id="instBtn" hidden>Installera som app</button>
+   <button class="btn pri" data-act="print">Skriv ut offert / PDF</button>
+   <button class="btn" data-act="copy">Kopiera offerttext</button>
+   <span id="status" class="stat" aria-live="polite"></span>
+  </div>
+ </div>
+</header>
+<main class="band"><div class="wrap">
+ <div id="v-kalkyl">
+  <section class="card">
+   <h2>Rum och parametrar</h2>
+   <div class="pc"><div class="pg" id="params"></div><div><div class="fig"><svg id="plan" role="img" aria-label="Planskiss av rummet"></svg></div><p class="cap">Skissen ritas från måtten. Sätt urtaget till 0 för ett rektangulärt rum.</p></div></div>
+   <p class="note">Bocka ur rader eller hela sektioner som inte ska vara med, så räknas de bort från kalkylen och offerten. Kursiva värden räknas automatiskt från rummets mått och timpriset. Skriv över ett värde för att låsa det, och tryck ⟲ för att räkna automatiskt igen. Vår kostnad per timme (lön och avgifter) används bara för täckningsbidraget och syns aldrig för kunden. Förifyllda priser för underentreprenörer, matta, sidoljus och badrumsinredning är uppskattningar: byt mot era egna.</p>
+  </section>
+  <div id="secs"></div>
+  <button class="add" data-act="addsec">+ Ny sektion</button>
+  <section class="card" style="margin-top:36px">
+   <h2>Mall och säkerhetskopior</h2>
+   <p class="note" style="margin-top:0">Allt sparas automatiskt i den här webbläsaren. Rensar du webbläsarens data eller byter dator följer kalkylerna inte med, så ta en säkerhetskopia ibland. Med <b>Spara som mall</b> blir den här kalkylens poster och priser utgångspunkt för nästa <b>Ny kalkyl</b>, utan kunduppgifter.</p>
+   <div class="acts2">
+    <button class="add" data-act="mall">Spara som mall</button>
+    <button class="add" data-act="mallreset">Återställ standardmallen</button>
+    <button class="add" data-act="export">Ladda ner säkerhetskopia</button>
+    <button class="add" data-act="import">Läs in säkerhetskopia</button>
+    <input type="file" id="impfile" accept=".json,application/json" hidden>
+   </div>
+   <div id="fsec" hidden>
+    <h3 style="margin:22px 0 6px;font-size:18px">Sparfil på datorn</h3>
+    <p class="note" style="margin-top:0">Koppla en fil, gärna i OneDrive eller Dokument, så skrivs alla kalkyler dit automatiskt vid varje ändring. Försvinner något ur webbläsaren läses det tillbaka från filen. Byter du dator öppnar du samma fil där.</p>
+    <p class="fst" id="fstat">Ingen sparfil kopplad.</p>
+    <div class="acts2">
+     <button class="add" data-act="fnew" id="fnew">Skapa ny sparfil</button>
+     <button class="add" data-act="fopen" id="fopen">Öppna befintlig sparfil</button>
+     <button class="add" data-act="frecon" id="frecon" hidden>Återanslut sparfilen</button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div id="v-offert" hidden>
+  <div class="ov"><div id="oform"></div><div class="paper" id="paper"></div></div>
+ </div>
+</div></main>
+<div class="dock" id="dock"></div>
+<script>
+{
+/* Badrumskalkyl – fristående. Ingen server och inget konto behövs.
+   Standardposter och priser för en ny kalkyl: funktionen DEF().
+   Parametrarna i rutnätet: listan PF. Offertens utseende: offertBody() och OCSS.
+   Data sparas i webbläsaren under nyckeln DBKEY. Ändra inte nyckeln, då försvinner användarens sparade kalkyler. */
+const DBKEY='badrumskalkyl:v1';
+const TYPER=['Arbete','UE arbete','Material','UE material','Servicebil','Sophantering'];
+const KP=['Arbetskostnad','Material','Servicebil','Sophantering'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf0=new Intl.NumberFormat('sv-SE',{maximumFractionDigits:0});
+const kr=n=>nf0.format(Math.round(n||0))+'\u00a0kr';
+const num=v=>{const n=parseFloat(String(v).replace(/[\s\u00a0]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const show=n=>String(Math.round((n||0)*100)/100).replace('.',',');
+const r2=n=>Math.round(n*100)/100;
+let seq=0;const uid=()=>'i'+Date.now().toString(36)+(seq++).toString(36);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+n);return iso(d)};
+const BESKR='Renovering och utökning av badrum, ca 9,3 m² golvyta och 2,40 m takhöjd.\n\nI uppdraget ingår:\n– rivning av golv, väggar, tak och en innervägg\n– igensättning av dörr 90×210 och nytt sidoljus 40×190\n– nya väggar med plywood och gips, gipstak samt golv med spånskiva och rotnät\n– våtrumsmatta på golv och väggar\n– avlopp, rördragning och el\n– montering av badrumsinredning\n– bortforsling av rivningsmassor';
+const VILLKOR='Offerten gäller under angiven tid. Priset avser arbete och material enligt uppdragsbeskrivningen. Tillkommande arbeten och ändringar debiteras efter överenskommelse.\nROT-avdraget är preliminärt och förutsätter att beställaren har utrymme för avdrag och att Skatteverket godkänner begäran. Medges inte avdraget helt eller delvis debiteras mellanskillnaden.\nBetalningsvillkor 30 dagar netto. För uppdraget gäller Hantverkarformuläret 17.';
+
+function DEF(){
+ const r=(n,t,a,u,pr,x={})=>({id:uid(),n,t,a,u,pr,...x});
+ const L=(b,f)=>({l:{b,f},l0:{b,f}});
+ const A=(n,h,x={})=>r(n,'Arbete',h,'h',0,{r:'tim',r0:'tim',...x});
+ const S=(n,rows)=>({id:uid(),n,rows});
+ return{ts:0,
+ p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
+ o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',fastighet:'',pnr:'',nr:'',datum:iso(new Date()),giltig:'30',beskr:BESKR,villkor:VILLKOR,fNamn:'',fAdress:'',fOrg:'',fTel:'',fEpost:''},
+ sec:[
+  S('Förberedelse',[A('Etablering, skyddstäckning, avstängning av vatten',3),A('Planering, inköp och materialhämtning',4)]),
+  S('Rivning',[A('Rivning golv (plastmatta och underlag)',6),A('Rivning väggar (tapet, panel, skivor)',10),A('Rivning tak',4),A('Rivning innervägg inkl. dörr',6),A('Rivning befintlig inredning (bänk, skåp, tvättho)',3),A('Bärning och lastning av rivningsmassor',5)]),
+  S('Bygg',[A('Sätta igen dörr 90×210 (regla, isolera, skiva)',6),A('Sidoljus 40×190 – håltagning, avväxling, montering',8),A('Komplettera regelverk och kortlingar för inredning',6)]),
+  S('Golv',[A('Spånskiva på golv',6),A('Rotnät',2),A('Fallbygge mot golvbrunn',4)]),
+  S('Väggar och tak',[A('Plywood (Plyfa) på väggar · 0,35 h/m²',0,L('vagg',0.35)),A('Våtrumsgips på väggar · 0,3 h/m²',0,L('vagg',0.3)),A('Glespanel och gips i tak · 0,6 h/m²',0,L('tak',0.6)),A('Spackling och målning av tak · 0,6 h/m²',0,L('tak',0.6))]),
+  S('Våtrumsmatta',[r('Läggning golvmatta (UE)','UE arbete',0,'m²',450,L('golv',1)),r('Montering väggmatta (UE)','UE arbete',0,'m²',400,L('vagg',1)),r('Golvmatta inkl. spill','UE material',0,'m²',450,L('golvS',1)),r('Väggmatta inkl. spill','UE material',0,'m²',350,L('vaggS',1)),r('Tätskiktstillbehör (lim, manschetter, hörn)','UE material',1,'st',3000)]),
+  S('Avlopp och rördragning',[r('Avlopp – ny golvbrunn och avloppsdragning (UE)','UE arbete',1,'st',12000),r('Rördragning kall- och varmvatten (UE)','UE arbete',1,'st',9000),r('VVS-montering wc, handfat, dusch, tvättmaskin (UE)','UE arbete',1,'st',6000),r('Avlopp – material (golvbrunn med klämring, rör)','UE material',1,'st',4500),r('Rördragning – material (rör, kopplingar, ventiler)','UE material',1,'st',3500)]),
+  S('El',[r('Diverse el – arbete (UE)','UE arbete',1,'st',12000),r('Diverse el – material (dosor, kabel, armaturer)','UE material',1,'st',4000),A('Håltagning och samordning el/VVS',3)]),
+  S('Material',[r('Golvspånskiva 22 mm','Material',0,'m²',180,L('golvS',1)),r('Rotnät','Material',0,'m²',0,L('golv',1)),r('Fallspackel / avjämning','Material',1,'st',1500),r('Plywood (Plyfa)','Material',0,'m²',200,L('vaggS',1)),r('Våtrumsgips 13 mm','Material',0,'m²',95,L('vaggS',1)),r('Gips tak 13 mm','Material',0,'m²',65,L('takS',1)),r('Reglar, glespanel och kortlingar','Material',60,'lpm',28),r('Isolering (igensatt dörr)','Material',1,'st',450),r('Sidoljus 40×190','Material',1,'st',4500),r('Lister, foder och tröskel','Material',1,'st',1500),r('Spackel och takfärg','Material',1,'st',1200),r('Skruv, lim, fog och förbrukning','Material',1,'st',2000),r('Skyddsmaterial (täckpapp, plast)','Material',1,'st',600),r('Badrumsinredning (wc, kommod, duschvägg, blandare m.m.)','Material',1,'st',25000)]),
+  S('Montering och slutfinish',[A('Montering badrumsinredning (kommod, spegel, duschvägg m.m.)',8),A('Lister, foder och tröskel',4),A('Slutstädning',3)]),
+  S('Servicebil',[r('Servicebil','Servicebil',0,'dag',0,{l:{b:'dagar'},l0:{b:'dagar'},r:'bil',r0:'bil'})]),
+  S('Sophantering',[r('Tippavgift blandat byggavfall','Sophantering',1.5,'ton',1500),r('Tippkörningar','Sophantering',3,'st',600),r('Asbestprov plastmatta och lim','Sophantering',1,'st',1200)])
+ ]}}
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+const norm=x=>{const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})};if(!Array.isArray(x.sec))x.sec=D.sec;return x};
+let STORE=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){STORE=false}
+let DB={jobs:{},cur:null,mall:null};
+try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&d.jobs)DB={mall:null,...d}}catch(e){}
+function fromMall(){const m=DB.mall?norm(clone(DB.mall)):DEF();Object.assign(m.o,{kund:'',adress:'',fastighet:'',pnr:'',nr:'',datum:iso(new Date())});return m}
+function addJob(x,name){const id=uid();DB.jobs[id]={id,name:name||x.o.titel||'Namnlös kalkyl',upd:Date.now(),S:x};DB.cur=id;return id}
+if(!DB.cur||!DB.jobs[DB.cur]){const ids=Object.keys(DB.jobs).sort((a,b)=>DB.jobs[b].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(DEF())}
+let S=norm(DB.jobs[DB.cur].S);DB.jobs[DB.cur].S=S;
+
+const allRows=()=>S.sec.flatMap(s=>s.rows);
+const on=r=>r.on!==false;
+const find=id=>allRows().find(r=>r.id===id);
+function dims(){const p=S.p,L=Math.max(0,p.lang)/1000,B=Math.max(0,p.bred)/1000,uL=Math.min(Math.max(0,p.ulang)/1000,L),uB=Math.min(Math.max(0,p.ubred)/1000,B),h=Math.max(0,p.hojdmm)/1000;
+ const golv=L*B-uL*uB,omkrets=2*(L+B),vagg=Math.max(0,omkrets*h-p.oppningar),sp=1+p.spill/100;
+ return{L,B,uL,uB,golv,omkrets,vagg,tak:golv,golvS:golv*sp,vaggS:vagg*sp,takS:golv*sp}}
+const qty=(r,d,dagar)=>r.l?(r.l.b==='dagar'?dagar:r2((d[r.l.b]||0)*(r.l.f||1))):(r.a||0);
+const price=r=>r.r==='tim'?S.p.timpris:r.r==='bil'?S.p.bil:(r.pr||0);
+const markup=t=>t==='Material'?S.p.pMat/100:t==='UE arbete'||t==='UE material'?S.p.pUE/100:0;
+const kpost=t=>t==='Arbete'||t==='UE arbete'?'Arbetskostnad':t==='Material'||t==='UE material'?'Material':t;
+function calc(){
+ const d=dims(),all=allRows();let tim=0;
+ for(const r of all)if(on(r)&&r.t==='Arbete'&&!(r.l&&r.l.b==='dagar'))tim+=qty(r,d,0);
+ const dagar=Math.ceil(tim/Math.max(1,S.p.dag*S.p.folk))||0;
+ const R={},k={Arbetskostnad:0,Material:0,Servicebil:0,Sophantering:0};let kost=0;
+ for(const r of all){const q=qty(r,d,dagar),pr=price(r),own=r.t==='Arbete',c=own?q*S.p.timkost:q*pr,kp=own?q*pr:c*(1+markup(r.t));R[r.id]={q,pr,c,kp};if(!on(r))continue;kost+=c;k[kpost(r.t)]=(k[kpost(r.t)]||0)+kp}
+ const ex=KP.reduce((a,x)=>a+k[x],0),moms=ex*S.p.moms/100,tot=ex+moms,arbInk=k.Arbetskostnad*(1+S.p.moms/100);
+ const rot=S.p.rot?Math.floor(Math.min(arbInk*S.p.rotPct/100,S.p.rotTak*S.p.rotPers)):0;
+ return{d,tim,dagar,R,k,ex,moms,tot,arbInk,rot,betala:Math.round(tot-rot),kost,tb:ex-kost}}
+
+const PF=[['lang','Längd','mm'],['bred','Bredd','mm'],['ulang','Urtag i hörnet, längd','mm'],['ubred','Urtag i hörnet, djup','mm'],['hojdmm','Takhöjd','mm'],['oppningar','Avdrag dörr/fönster','m²'],['spill','Spill','%'],['timpris','Timpris till kund','kr/h'],['timkost','Vår kostnad per timme','kr/h'],['pMat','Påslag material','%'],['pUE','Påslag UE','%'],['bil','Servicebil','kr/dag'],['folk','Hantverkare på plats','st'],['dag','Timmar per dag','h'],['moms','Moms','%'],['rot','ROT-avdrag',''],['rotPers','Personer med ROT','st'],['rotPct','ROT','%'],['rotTak','ROT-tak per person','kr']];
+const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Giltig antal dagar'],['Kund'],['kund','Namn'],['adress','Adress'],['fastighet','Fastighetsbeteckning / BRF och lgh'],['pnr','Personnummer (för ROT)'],['Text på offerten'],['beskr','Uppdragsbeskrivning','area'],['villkor','Villkor','area'],['Ditt företag'],['fNamn','Företagsnamn'],['fOrg','Organisationsnummer'],['fAdress','Adress','',1],['fTel','Telefon'],['fEpost','E-post']];
+const pField=([k,l,u])=>k==='rot'?`<div class="f"><label for="p-rot">${l}</label><div class="in"><select id="p-rot" data-p="rot"><option${S.p.rot?' selected':''}>Ja</option><option${S.p.rot?'':' selected'}>Nej</option></select></div></div>`:`<div class="f"><label for="p-${k}">${l}</label><div class="in"><input id="p-${k}" data-p="${k}" inputmode="decimal" value="${show(S.p[k])}"><span class="u">${u}</span></div></div>`;
+const oField=([k,l,t,w])=>!l?`<h3>${k}</h3>`:`<div class="f${t==='area'||w?' wide':''}"><label for="o-${k}">${l}</label><div class="in">${t==='area'?`<textarea id="o-${k}" data-o="${k}">${esc(S.o[k])}</textarea>`:`<input id="o-${k}" data-o="${k}" type="${t==='date'?'date':'text'}" value="${esc(S.o[k])}">`}</div></div>`;
+const rowHTML=r=>`<tr id="tr-${r.id}"${on(r)?'':' class="off"'}>
+<td class="chk"><input type="checkbox" data-r="${r.id}" data-f="on"${on(r)?' checked':''} aria-label="Med i offerten"></td>
+<td><input data-r="${r.id}" data-f="n" value="${esc(r.n)}" placeholder="Beskriv posten" aria-label="Post"></td>
+<td><select data-r="${r.id}" data-f="t" aria-label="Typ">${TYPER.map(t=>`<option${t===r.t?' selected':''}>${t}</option>`).join('')}</select></td>
+<td><div class="cell"><input class="nr" inputmode="decimal" data-r="${r.id}" data-f="a" aria-label="Antal"><button class="auto" data-relink="a" data-r="${r.id}" title="Räkna automatiskt igen" aria-label="Räkna antal automatiskt igen" hidden>⟲</button></div></td>
+<td><input data-r="${r.id}" data-f="u" value="${esc(r.u)}" aria-label="Enhet"></td>
+<td><div class="cell"><input class="nr" inputmode="decimal" data-r="${r.id}" data-f="pr" aria-label="À-pris"><button class="auto" data-relink="pr" data-r="${r.id}" title="Hämta pris från parametrarna" aria-label="Hämta à-pris från parametrarna igen" hidden>⟲</button></div></td>
+<td class="out" id="kp-${r.id}"></td>
+<td><button class="del" data-del="${r.id}" aria-label="Ta bort posten">×</button></td></tr>`;
+const secHTML=s=>`<section class="sec"><div class="sh">${s.rows.length?`<input type="checkbox" data-sc="${s.id}" aria-label="Ta med hela sektionen" title="Ta med eller ta bort hela sektionen">`:''}<input data-s="${s.id}" value="${esc(s.n)}" aria-label="Sektionens namn"><span class="st" id="st-${s.id}"></span></div>
+${s.rows.length?`<table class="stack"><thead><tr><th class="w-c">Med</th><th>Post</th><th class="w-t">Typ</th><th class="w-a">Antal</th><th class="w-u">Enhet</th><th class="w-p">À-pris</th><th class="w-k">Pris kund</th><th class="w-d"><span class="sr">Ta bort</span></th></tr></thead><tbody>${s.rows.map(rowHTML).join('')}</tbody></table>`:''}
+<button class="add" data-add="${s.id}">+ Lägg till post</button>${s.rows.length?'':` <button class="add" data-delsec="${s.id}">Ta bort sektionen</button>`}</section>`;
+
+function render(){
+ $('#titel').value=S.o.titel||'';
+ $('#params').innerHTML=PF.map(pField).join('')+`<div class="f calc"><label>Golvyta</label><div class="in"><output id="cg"></output><span class="u">m²</span></div></div><div class="f calc"><label>Omkrets</label><div class="in"><output id="co"></output><span class="u">m</span></div></div><div class="f calc"><label>Väggyta netto</label><div class="in"><output id="cv"></output><span class="u">m²</span></div></div><div class="f calc"><label>Takyta</label><div class="in"><output id="ct"></output><span class="u">m²</span></div></div>`;
+ $('#secs').innerHTML=S.sec.map(secHTML).join('');
+ $('#oform').innerHTML=`<div class="og2">${OF.map(oField).join('')}</div>`;
+ update()}
+
+function offertBody(c){
+ const o=S.o,firma=[o.fAdress,o.fOrg&&('Org.nr '+o.fOrg+' · Godkänd för F-skatt')].filter(Boolean);
+ const kund=[o.kund,o.adress,o.fastighet&&('Fastighet/BRF: '+o.fastighet),o.pnr&&('Personnr: '+o.pnr)].filter(Boolean);
+ const kont=[o.fTel&&('Tel '+o.fTel),o.fEpost].filter(Boolean);
+ return `<div class="ofr"><div class="oh"><div><div class="of">${esc(o.fNamn||'Företagsnamn')}</div><div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
+<div class="og"><div><div class="ol">Kund</div>${kund.map(esc).join('<br>')}</div><div><div class="ol">Kontakt</div>${kont.map(esc).join('<br>')}</div></div>
+<div class="ol">Uppdrag</div><p>${esc(o.beskr)}</p>
+<table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
+<tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
+${S.p.rot?`<p class="os" style="margin-top:8px">Underlag för ROT-avdrag: arbetskostnad ${kr(c.arbInk)} inkl. moms.</p>`:''}
+<div class="ol">Villkor</div><p>${esc(o.villkor)}</p>
+<div class="sig"><div>Ort och datum</div><div>Beställarens underskrift</div></div></div>`}
+
+const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-width:760px;margin:0 auto}
+.ofr .oh{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #0f4c5c;padding-bottom:16px}
+.ofr .of{font:700 20px Archivo,Arial,sans-serif}.ofr .ot{font:800 30px/1.1 Archivo,Arial,sans-serif;color:#0f4c5c;text-align:right}
+.ofr .os{font-size:13px;color:#4a5a63}.ofr .og{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0}
+.ofr .ol{font-size:12px;font-weight:700;color:#0f4c5c;margin:18px 0 4px}.ofr p{margin:0 0 8px;white-space:pre-line}
+.ofr table{width:100%;border-collapse:collapse;margin-top:8px}.ofr th,.ofr td{padding:9px 6px;border-bottom:1px solid #dfe5e8;text-align:left;color:#14212a;font-size:14px}
+.ofr th{font-size:12px;color:#4a5a63}.ofr .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ofr tfoot td{border-bottom:0;padding:5px 6px}.ofr tr.sum td{border-top:2px solid #14212a;font-weight:700;padding-top:9px}
+.ofr tr.pay td{font:800 18px Archivo,Arial,sans-serif;background:#eaf2f4;padding:12px 6px}
+.ofr .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}`;
+$('#ocss').textContent=OCSS;
+
+let lastD=null;
+function plan(d){lastD=d;const s=$('#plan');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H||!d.L||!d.B){s.innerHTML='';return}
+ const pad=40,k=Math.min((W-2*pad)/d.L,(H-2*pad)/d.B),ox=(W-d.L*k)/2,oy=(H-d.B*k)/2,X=x=>Math.round((ox+x*k)*10)/10,Y=y=>Math.round((oy+y*k)*10)/10,mm=v=>Math.round(v*1000);
+ const n=d.uL>0&&d.uB>0,pts=n?[[0,0],[d.L,0],[d.L,d.B-d.uB],[d.L-d.uL,d.B-d.uB],[d.L-d.uL,d.B],[0,d.B]]:[[0,0],[d.L,0],[d.L,d.B],[0,d.B]];
+ const T=(x,y,t,a='middle',r=0)=>`<text x="${x}" y="${y}" text-anchor="${a}"${r?` transform="rotate(${r} ${x} ${y})"`:''}>${t}</text>`;
+ let lb=T(X(d.L/2),Y(0)-10,mm(d.L))+T(X(0)-12,Y(d.B/2),mm(d.B),'middle',-90);
+ if(n)lb+=T(X(d.L-d.uL/2),Y(d.B-d.uB)+18,mm(d.uL))+T(X(d.L-d.uL)+8,Y(d.B-d.uB/2)+4,mm(d.uB),'start')+T(X((d.L-d.uL)/2),Y(d.B)+18,mm(d.L-d.uL))+T(X(d.L)+12,Y((d.B-d.uB)/2),mm(d.B-d.uB),'middle',90);
+ else lb+=T(X(d.L)+12,Y(d.B/2),mm(d.B),'middle',90);
+ s.innerHTML=`<polygon points="${pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="var(--soft)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><text x="${X(d.L/2)}" y="${Y((d.B-(n?d.uB:0))/2)+6}" text-anchor="middle" style="font:700 18px Archivo,sans-serif">${show(r2(d.golv))} m²</text><g style="font:12px 'Public Sans',sans-serif;fill:var(--mut)">${lb}</g>`}
+const planRO=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(lastD)plan(lastD)}):null;
+let last=null;
+function update(){
+ const c=last=calc();
+ for(const el of document.querySelectorAll('input[data-f="a"],input[data-f="pr"]')){
+  const r=find(el.dataset.r);if(!r)continue;const isA=el.dataset.f==='a',lk=isA?!!r.l:!!r.r;
+  el.classList.toggle('lnk',lk);el.title=lk?(isA?'Räknas automatiskt':'Hämtas från parametrarna'):'';
+  if(el!==document.activeElement)el.value=show(isA?c.R[r.id].q:c.R[r.id].pr);
+  const b=el.parentNode.querySelector('.auto');if(b)b.hidden=lk||!(isA?r.l0:r.r0)}
+ for(const r of allRows()){const o=document.getElementById('kp-'+r.id);if(o)o.textContent=on(r)?kr(c.R[r.id].kp):'–';const tr=document.getElementById('tr-'+r.id);if(tr)tr.classList.toggle('off',!on(r))}
+ for(const s of S.sec){const o=document.getElementById('st-'+s.id);const n=s.rows.filter(on).length;if(o)o.textContent=n?kr(s.rows.reduce((a,r)=>a+(on(r)?c.R[r.id].kp:0),0)):'Ej med';const cb=document.querySelector(`input[data-sc="${s.id}"]`);if(cb){cb.checked=n===s.rows.length;cb.indeterminate=n>0&&n<s.rows.length}}
+ $('#cg').textContent=show(c.d.golv);$('#co').textContent=show(c.d.omkrets);$('#cv').textContent=show(c.d.vagg);$('#ct').textContent=show(c.d.tak);plan(c.d);
+ $('#betala').textContent=kr(c.betala);
+ $('#lines').innerHTML=[['Summa exkl. moms',c.ex],['Moms '+show(S.p.moms)+' %',c.moms],['Totalt inkl. moms',c.tot],['Preliminärt ROT-avdrag',-c.rot]].map(([l,v])=>`<div><span>${l}</span><b>${kr(v)}</b></div>`).join('');
+ const mx=Math.max(1,...KP.map(k=>c.k[k]));
+ KP.forEach((k,i)=>{document.getElementById('fl'+i).style.width=(c.k[k]/mx*100).toFixed(1)+'%';document.getElementById('kv'+i).textContent=kr(c.k[k])});
+ const tbp=c.ex?show(Math.round(c.tb/c.ex*1000)/10)+' %':'–';
+ $('#int').innerHTML=[['Vår kostnad',kr(c.kost)],['Täckningsbidrag',kr(c.tb)],['TB',tbp],['Egna timmar',show(c.tim)+' h'],['Servicebil',c.dagar+' dagar']].map(([l,v])=>`<div class="chip">${l}<b>${v}</b></div>`).join('');
+ $('#dock').innerHTML=`<span>Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>TB <b>${tbp}</b></span><span>Egna timmar <b>${show(c.tim)} h</b></span>`;
+ $('#paper').innerHTML=offertBody(c)}
+
+let dt=0;
+const status=t=>{$('#status').textContent=t};
+const payload=()=>({app:'badrumskalkyl',version:1,saved:new Date().toISOString(),jobs:DB.jobs,mall:DB.mall});
+function mergeData(d){if(!d||!d.jobs)throw new Error('format');let n=0;for(const j of Object.values(d.jobs)){if(!j||!j.id||!j.S)continue;const h=DB.jobs[j.id];if(!h||(j.upd||0)>(h.upd||0)){DB.jobs[j.id]=j;n++}}if(d.mall&&!DB.mall)DB.mall=d.mall;return n}
+/* Sparfil på datorn (File System Access API, Chrome och Edge) */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('kalkyl-fil',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ return{get:k=>open().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
+  set:(k,v)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
+const FSA='showSaveFilePicker' in window&&'showOpenFilePicker' in window;
+let FH=null,FOK=false,ft=0,fbusy=false;
+function fstat(t,warn){const e=$('#fstat');if(!e)return;e.textContent=t;e.classList.toggle('warn',!!warn);$('#frecon').hidden=!(FH&&!FOK)}
+async function fileWrite(){if(!FH||!FOK)return;if(fbusy){clearTimeout(ft);ft=setTimeout(fileWrite,500);return}fbusy=true;
+ try{const w=await FH.createWritable();await w.write(JSON.stringify(payload(),null,1));await w.close();fstat('Sparas automatiskt i '+FH.name+' · senast '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){FOK=false;fstat('Kunde inte skriva till '+FH.name+'. Klicka Återanslut sparfilen.',true)}finally{fbusy=false}}
+async function fileRead(){const f=await FH.getFile();const t=await f.text();return t.trim()?JSON.parse(t):null}
+async function fileAttach(h,read){FH=h;try{await idb.set('fh',h)}catch(e){}FOK=true;let n=0;
+ if(read){try{const d=await fileRead();if(d)n=mergeData(d)}catch(e){fstat('Filen kunde inte läsas som sparfil.',true);FOK=false;return}}
+ if(n){openJob(DB.jobs[DB.cur]?DB.cur:Object.keys(DB.jobs)[0])}else persist();
+ await fileWrite();if(n)status(n+' kalkyler lästes in från '+h.name)}
+async function fileInit(){if(!FSA)return;$('#fsec').hidden=false;try{FH=await idb.get('fh')}catch(e){FH=null}if(!FH){fstat('Ingen sparfil kopplad.',true);return}
+ let p='prompt';try{p=await FH.queryPermission({mode:'readwrite'})}catch(e){}
+ if(p==='granted'){FOK=true;try{const d=await fileRead();const n=d?mergeData(d):0;if(n){openJob(DB.jobs[DB.cur]?DB.cur:Object.keys(DB.jobs)[0]);status(n+' kalkyler lästes in från '+FH.name)}}catch(e){}await fileWrite()}
+ else fstat('Sparfilen '+FH.name+' behöver återanslutas.',true)}
+function persist(){clearTimeout(ft);ft=setTimeout(fileWrite,600);if(!STORE){status('Webbläsaren tillåter inte sparande här. Ladda ner en säkerhetskopia.');return}
+ try{localStorage.setItem(DBKEY,JSON.stringify(DB));status('Sparat '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))}catch(e){status('Kunde inte spara i webbläsaren. Ladda ner en säkerhetskopia.')}}
+function jobList(){const sel=$('#jobsel');const ids=Object.keys(DB.jobs).sort((a,b)=>DB.jobs[b].upd-DB.jobs[a].upd);
+ sel.innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===DB.cur?' selected':''}>${esc(DB.jobs[id].name||'Namnlös kalkyl')}</option>`).join('')}
+function changed(){update();const j=DB.jobs[DB.cur];j.upd=Date.now();const nm=S.o.titel||'Namnlös kalkyl';if(j.name!==nm){j.name=nm;for(const op of $('#jobsel').options)if(op.value===DB.cur)op.textContent=nm}
+ status('Sparar…');clearTimeout(dt);dt=setTimeout(persist,400)}
+function openJob(id){if(!DB.jobs[id])return;DB.cur=id;S=norm(DB.jobs[id].S);DB.jobs[id].S=S;render();jobList();persist()}
+
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.p){S.p[d.p]=d.p==='rot'?t.value==='Ja':num(t.value)}
+ else if(d.o){S.o[d.o]=t.value}
+ else if(d.sc){const s=S.sec.find(x=>x.id===d.sc);if(s)for(const r of s.rows){r.on=t.checked;const c=document.querySelector(`input[data-r="${r.id}"][data-f="on"]`);if(c)c.checked=t.checked}}
+ else if(d.s){const s=S.sec.find(x=>x.id===d.s);if(s)s.n=t.value}
+ else if(d.r){const r=find(d.r);if(!r)return;const f=d.f;
+  if(f==='on')r.on=t.checked;else if(f==='n')r.n=t.value;else if(f==='u')r.u=t.value;else if(f==='t')r.t=t.value;
+  else if(f==='a'){r.l=null;r.a=num(t.value)}else if(f==='pr'){r.r=null;r.pr=num(t.value)}}
+ else return;
+ changed()});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input.nr'))setTimeout(update,0)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.del){for(const s of S.sec)s.rows=s.rows.filter(r=>r.id!==d.del);render();changed()}
+ else if(d.add){const s=S.sec.find(x=>x.id===d.add);if(!s)return;const t=s.rows.length?s.rows[s.rows.length-1].t:'Material';
+  const r={id:uid(),n:'',t,a:1,u:t==='Arbete'?'h':'st',pr:0};if(t==='Arbete'){r.r='tim';r.r0='tim'}
+  s.rows.push(r);render();changed();const el=document.querySelector(`input[data-r="${r.id}"][data-f="n"]`);if(el)el.focus()}
+ else if(d.delsec){S.sec=S.sec.filter(s=>s.id!==d.delsec);render();changed()}
+ else if(d.relink){const r=find(d.r);if(!r)return;if(d.relink==='a')r.l=r.l0;else r.r=r.r0;changed()}
+ else if(d.act==='addsec'){S.sec.push({id:uid(),n:'Ny sektion',rows:[]});render();changed()}
+ else if(d.act==='copy')copy();
+ else if(d.act==='print'){location.hash='#offert';route();setTimeout(()=>window.print(),80)}
+ else if(d.act==='new'){addJob(fromMall(),'Ny kalkyl');S=DB.jobs[DB.cur].S;S.o.titel='Ny kalkyl';render();jobList();persist();$('#titel').focus();$('#titel').select()}
+ else if(d.act==='dup'){const x=clone(S);x.o.titel=(S.o.titel||'Kalkyl')+' (kopia)';addJob(x);S=x;render();jobList();persist()}
+ else if(d.act==='delj'){if(!arm(b,'Klicka igen för att ta bort'))return;delete DB.jobs[DB.cur];const ids=Object.keys(DB.jobs).sort((a,c)=>DB.jobs[c].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(fromMall());openJob(DB.cur);status('Kalkylen är borttagen')}
+ else if(d.act==='mall'){const m=clone(S);Object.assign(m.o,{kund:'',adress:'',fastighet:'',pnr:'',nr:''});DB.mall=m;persist();status('Mallen är sparad. Ny kalkyl utgår nu från den.')}
+ else if(d.act==='mallreset'){if(!arm(b,'Klicka igen för att återställa mallen'))return;DB.mall=null;persist();status('Standardmallen gäller igen för nya kalkyler.')}
+ else if(d.act==='export')exportAll();
+ else if(d.act==='import')$('#impfile').click()
+ else if(d.act==='install'){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('#instBtn').hidden=true})}}
+ else if(d.act==='fnew'){window.showSaveFilePicker({suggestedName:'Kalkyler.json',types:[{description:'Kalkyler',accept:{'application/json':['.json']}}]}).then(h=>fileAttach(h,false)).catch(()=>{})}
+ else if(d.act==='fopen'){window.showOpenFilePicker({types:[{description:'Kalkyler',accept:{'application/json':['.json']}}]}).then(async([h])=>{const p=await h.requestPermission({mode:'readwrite'});if(p==='granted')await fileAttach(h,true);else fstat('Utan skrivbehörighet kan filen inte användas som sparfil.',true)}).catch(()=>{})}
+ else if(d.act==='frecon'&&FH){FH.requestPermission({mode:'readwrite'}).then(async p=>{if(p==='granted')await fileAttach(FH,true)}).catch(()=>{})}});
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instBtn').hidden=false});
+addEventListener('appinstalled',()=>{$('#instBtn').hidden=true;status('Appen är installerad.')});
+$('#jobsel').addEventListener('change',e=>openJob(e.target.value));
+$('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{try{const n=mergeData(JSON.parse(rd.result));openJob(DB.jobs[DB.cur]?DB.cur:Object.keys(DB.jobs)[0]);status(n+' kalkyler inlästa')}catch(err){status('Filen kunde inte läsas som säkerhetskopia.')}e.target.value=''};rd.readAsText(f)});
+function arm(b,txt){if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.orig;return true}b.dataset.orig=b.textContent;b.dataset.arm='1';b.textContent=txt;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.orig}},4000);return false}
+function exportAll(){const data=JSON.stringify(payload(),null,1);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Kalkyler '+iso(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);status('Säkerhetskopian är nedladdad.')}
+
+function copy(){
+ const c=calc(),o=S.o,L=(a,b)=>a.padEnd(28,' ')+b;
+ const txt=['Offert'+(o.nr?' '+o.nr:'')+' – '+o.datum,o.kund?'Kund: '+o.kund:'','',o.beskr,'',...KP.map(k=>L(k,kr(c.k[k]))),L('Summa exkl. moms',kr(c.ex)),L('Moms '+show(S.p.moms)+' %',kr(c.moms)),L('Totalt inkl. moms',kr(c.tot)),...(S.p.rot?[L('Preliminärt ROT-avdrag','−'+kr(c.rot))]:[]),L('Att betala',kr(c.betala))].filter((x,i)=>x!==''||i>1).join('\n');
+ try{navigator.clipboard.writeText(txt).then(()=>status('Offerttexten är kopierad.'),()=>status('Kunde inte kopiera.'))}catch(e){status('Kunde inte kopiera.')}}
+function route(){const v=location.hash==='#offert'?'offert':'kalkyl';$('#v-kalkyl').hidden=v!=='kalkyl';$('#v-offert').hidden=v!=='offert';
+ for(const a of document.querySelectorAll('.tabs a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',route);
+
+$('#kps').innerHTML=KP.map((k,i)=>`<div class="kp"><span>${k}</span><div class="tr"><div class="fl${i?'':' a'}" id="fl${i}"></div></div><b id="kv${i}"></b></div>`).join('');
+render();jobList();route();if(planRO)planRO.observe($('#plan'));
+status(STORE?'Sparas automatiskt i den här webbläsaren':'Webbläsaren tillåter inte sparande här. Ladda ner en säkerhetskopia.');
+if(STORE&&!localStorage.getItem(DBKEY))persist();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+fileInit();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
