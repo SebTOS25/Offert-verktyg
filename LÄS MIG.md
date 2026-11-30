@@ -36,6 +36,7 @@ Appen måste ligga på en https-adress för att kunna installeras.
 
 - **I webbläsaren:** sparas automatiskt vid varje ändring. Appen ber webbläsaren att inte rensa den.
 - **I sparfilen på datorn:** en kopia av allt skrivs dit automatiskt. Försvinner något ur webbläsaren läses det tillbaka från filen nästa gång appen startar. Ibland ber webbläsaren om lov igen, och då klickar man på **Återanslut sparfilen**.
+- **Ångra och historik:** Ångra (Ctrl+Z) och Gör om gäller ändringar sedan kalkylen öppnades. Under **Historik** sparas versioner automatiskt när en kalkyl öppnas och var tionde minut, och man kan spara egna namngivna versioner. Borttagna kalkyler ligger i papperskorgen i 30 dagar, och den föregående mallen kan också återställas.
 - **Säkerhetskopia:** knappen laddar ner en fil manuellt, till exempel inför ett datorbyte.
 
 Du som utvecklare ser inga av användarens kalkyler. De finns bara på hans dator.

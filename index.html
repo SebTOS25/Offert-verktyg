@@ -53,6 +53,20 @@ h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif}
 .jsel{font:600 15px "Public Sans",sans-serif;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22);color:#fff;padding:0 10px;max-width:min(100%,340px)}
 .jsel option{color:#14212a;background:#fff}
 .acts2{display:flex;flex-wrap:wrap;gap:8px}
+.btn:disabled{opacity:.45;cursor:default}
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 48px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,20,26,.55)}
+dialog .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;position:sticky;top:0;background:var(--bg)}
+dialog .hd h2{margin:0}
+#histbody{padding:0 20px 20px}
+#histbody h3{font-size:17px;margin:18px 0 6px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hrow small{display:block;color:var(--mut);font-size:13px}.hrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrow .add{margin:0;min-height:40px}
+.vsave{display:flex;gap:8px;flex-wrap:wrap}.vsave input{flex:1 1 220px;font:16px "Public Sans",sans-serif;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--inp);color:var(--ink)}
+.vsave .add{margin:0}
+.empty{color:var(--mut);font-size:14px;margin:4px 0}
+@media(max-width:600px){.hrow{grid-template-columns:minmax(0,1fr) auto}.hrow b{grid-column:1}}
 .fst{font-weight:600;margin:0 0 10px}.fst.warn{color:var(--acc)}.acts2 .add{margin-top:0}
 @media print{@page{margin:14mm}body{background:#fff}.top,.dock,#oform,#v-kalkyl{display:none!important}main.band{padding:0}.ov{display:block}.paper{box-shadow:none;padding:0;position:static}}
 .card{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,24px)}
@@ -137,6 +151,9 @@ tr.off td:not(.chk){opacity:.4}
    <button class="btn" data-act="install" id="instBtn" hidden>Installera som app</button>
    <button class="btn pri" data-act="print">Skriv ut offert / PDF</button>
    <button class="btn" data-act="copy">Kopiera offerttext</button>
+   <button class="btn" data-act="undo" id="undoBtn" disabled title="Ångra (Ctrl+Z)">↶ Ångra</button>
+   <button class="btn" data-act="redo" id="redoBtn" disabled title="Gör om (Ctrl+Shift+Z)">↷ Gör om</button>
+   <button class="btn" data-act="hist">Historik</button>
    <span id="status" class="stat" aria-live="polite"></span>
   </div>
  </div>
@@ -176,6 +193,7 @@ tr.off td:not(.chk){opacity:.4}
   <div class="ov"><div id="oform"></div><div class="paper" id="paper"></div></div>
  </div>
 </div></main>
+<dialog id="hist" aria-labelledby="histT"><div class="hd"><h2 id="histT">Historik</h2><button class="del" data-act="hclose" aria-label="Stäng">×</button></div><div id="histbody"></div></dialog>
 <div class="dock" id="dock"></div>
 <script>
 {
@@ -373,8 +391,8 @@ function update(){
 
 let dt=0;
 const status=t=>{$('#status').textContent=t};
-const payload=()=>({app:'badrumskalkyl',version:1,saved:new Date().toISOString(),jobs:DB.jobs,mall:DB.mall,firma:DB.firma});
-function mergeData(d){if(!d||!d.jobs)throw new Error('format');let n=0;for(const j of Object.values(d.jobs)){if(!j||!j.id||!j.S)continue;const h=DB.jobs[j.id];if(!h||(j.upd||0)>(h.upd||0)){DB.jobs[j.id]=j;n++}}if(d.mall&&!DB.mall)DB.mall=d.mall;if(d.firma&&!F.namn&&!F.logo)Object.assign(F,d.firma);return n}
+const payload=()=>({app:'badrumskalkyl',version:1,saved:new Date().toISOString(),jobs:DB.jobs,mall:DB.mall,mallPrev:DB.mallPrev||null,trash:DB.trash||[],firma:DB.firma});
+function mergeData(d){if(!d||!d.jobs)throw new Error('format');let n=0;for(const j of Object.values(d.jobs)){if(!j||!j.id||!j.S)continue;const h=DB.jobs[j.id];if(!h||(j.upd||0)>(h.upd||0)){DB.jobs[j.id]=j;n++}}if(d.mall&&!DB.mall)DB.mall=d.mall;if(d.firma&&!F.namn&&!F.logo)Object.assign(F,d.firma);if(Array.isArray(d.trash)){DB.trash=DB.trash||[];for(const t of d.trash)if(t&&t.id&&!DB.jobs[t.id]&&!DB.trash.some(x=>x.id===t.id))DB.trash.push(t)}return n}
 /* Sparfil på datorn (File System Access API, Chrome och Edge) */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('kalkyl-fil',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>open().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
@@ -398,9 +416,20 @@ function persist(){clearTimeout(ft);ft=setTimeout(fileWrite,600);if(!STORE){stat
  try{localStorage.setItem(DBKEY,JSON.stringify(DB));status('Sparat '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))}catch(e){status('Kunde inte spara i webbläsaren. Ladda ner en säkerhetskopia.')}}
 function jobList(){const sel=$('#jobsel');const ids=Object.keys(DB.jobs).sort((a,b)=>DB.jobs[b].upd-DB.jobs[a].upd);
  sel.innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===DB.cur?' selected':''}>${esc(DB.jobs[id].name||'Namnlös kalkyl')}</option>`).join('')}
-function changed(){update();const j=DB.jobs[DB.cur];j.upd=Date.now();const nm=S.o.titel||'Namnlös kalkyl';if(j.name!==nm){j.name=nm;for(const op of $('#jobsel').options)if(op.value===DB.cur)op.textContent=nm}
+/* Ångra/gör om (i minnet) och versioner (sparas) */
+let UNDO=[],REDO=[],lastStr=null,lastPush=0;
+const undoBtns=()=>{$('#undoBtn').disabled=!UNDO.length;$('#redoBtn').disabled=!REDO.length};
+function trackUndo(){const now=Date.now();if(lastStr!==null&&now-lastPush>1500){UNDO.push(lastStr);if(UNDO.length>80)UNDO.shift();lastPush=now}else if(lastStr!==null&&!UNDO.length){UNDO.push(lastStr);lastPush=now}REDO=[];lastStr=JSON.stringify(S);undoBtns()}
+function applyState(str){S=norm(JSON.parse(str));DB.jobs[DB.cur].S=S;lastStr=str;render();const j=DB.jobs[DB.cur];j.upd=Date.now();j.name=S.o.titel||'Namnlös kalkyl';jobList();persist();undoBtns()}
+function undo(){if(!UNDO.length)return;REDO.push(JSON.stringify(S));applyState(UNDO.pop());lastPush=0;status('Ångrat')}
+function redo(){if(!REDO.length)return;UNDO.push(JSON.stringify(S));applyState(REDO.pop());lastPush=0;status('Gjort om')}
+function snapshot(label,manual){const j=DB.jobs[DB.cur];if(!j)return;j.versions=j.versions||[];const str=JSON.stringify(S),lv=j.versions[0];
+ if(!manual&&lv&&JSON.stringify(lv.S)===str)return;
+ j.versions.unshift({ts:Date.now(),label,manual:!!manual,tot:last?last.betala:0,S:JSON.parse(str)});
+ let a=0,m=0;j.versions=j.versions.filter(v=>v.manual?++m<=20:++a<=15)}
+function changed(){trackUndo();update();const j=DB.jobs[DB.cur];const lv=j.versions&&j.versions.find(v=>!v.manual);if(!lv||Date.now()-lv.ts>10*60*1000)snapshot('Automatisk');j.upd=Date.now();const nm=S.o.titel||'Namnlös kalkyl';if(j.name!==nm){j.name=nm;for(const op of $('#jobsel').options)if(op.value===DB.cur)op.textContent=nm}
  status('Sparar…');clearTimeout(dt);dt=setTimeout(persist,400)}
-function openJob(id){if(!DB.jobs[id])return;DB.cur=id;S=norm(DB.jobs[id].S);DB.jobs[id].S=S;render();jobList();persist()}
+function openJob(id){if(!DB.jobs[id])return;DB.cur=id;S=norm(DB.jobs[id].S);DB.jobs[id].S=S;UNDO=[];REDO=[];lastStr=JSON.stringify(S);lastPush=0;render();jobList();snapshot('Öppnad');persist();undoBtns()}
 
 document.addEventListener('input',e=>{
  const t=e.target,d=t.dataset;
@@ -428,12 +457,20 @@ document.addEventListener('click',e=>{
  else if(d.act==='print'){location.hash='#offert';route();setTimeout(()=>window.print(),80)}
  else if(d.act==='new'){addJob(fromMall(),'Ny kalkyl');S=DB.jobs[DB.cur].S;S.o.titel='Ny kalkyl';render();jobList();persist();$('#titel').focus();$('#titel').select()}
  else if(d.act==='dup'){const x=clone(S);x.o.titel=(S.o.titel||'Kalkyl')+' (kopia)';addJob(x);S=x;render();jobList();persist()}
- else if(d.act==='delj'){if(!arm(b,'Klicka igen för att ta bort'))return;delete DB.jobs[DB.cur];const ids=Object.keys(DB.jobs).sort((a,c)=>DB.jobs[c].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(fromMall());openJob(DB.cur);status('Kalkylen är borttagen')}
- else if(d.act==='mall'){const m=clone(S);Object.assign(m.o,KUNDTOM);DB.mall=m;persist();status('Mallen är sparad. Ny kalkyl utgår nu från den.')}
- else if(d.act==='mallreset'){if(!arm(b,'Klicka igen för att återställa mallen'))return;DB.mall=null;persist();status('Standardmallen gäller igen för nya kalkyler.')}
+ else if(d.act==='delj'){if(!arm(b,'Klicka igen för att ta bort'))return;snapshot('Före borttagning');DB.trash=(DB.trash||[]).filter(t=>Date.now()-(t.deleted||0)<30*864e5);DB.trash.unshift({...DB.jobs[DB.cur],deleted:Date.now()});DB.trash=DB.trash.slice(0,20);delete DB.jobs[DB.cur];const ids=Object.keys(DB.jobs).sort((a,c)=>DB.jobs[c].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(fromMall());openJob(DB.cur);status('Kalkylen ligger i papperskorgen under Historik.')}
+ else if(d.act==='mall'){DB.mallPrev=DB.mall;const m=clone(S);Object.assign(m.o,KUNDTOM);DB.mall=m;persist();status('Mallen är sparad. Ny kalkyl utgår nu från den.')}
+ else if(d.act==='mallreset'){if(!arm(b,'Klicka igen för att återställa mallen'))return;DB.mallPrev=DB.mall;DB.mall=null;persist();status('Standardmallen gäller igen. Den gamla mallen kan återställas under Historik.')}
  else if(d.act==='export')exportAll();
  else if(d.act==='import')$('#impfile').click()
  else if(d.act==='logo')$('#logofile').click()
+ else if(d.act==='undo')undo();
+ else if(d.act==='redo')redo();
+ else if(d.act==='hist'){histRender();const dl=$('#hist');if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+ else if(d.act==='hclose'){const dl=$('#hist');if(dl.close)dl.close();else dl.removeAttribute('open')}
+ else if(d.act==='vsave'){const inp=$('#vlabel');snapshot((inp&&inp.value.trim())||'Sparad version',true);persist();histRender();status('Versionen är sparad.')}
+ else if(d.vres!==undefined){const j=DB.jobs[DB.cur],v=j.versions&&j.versions[+d.vres];if(!v)return;if(!arm(b,'Klicka igen'))return;snapshot('Före återställning',true);UNDO.push(JSON.stringify(S));REDO=[];applyState(JSON.stringify(v.S));histRender();status('Versionen från '+when(v.ts)+' är återställd.')}
+ else if(d.tres){const i=(DB.trash||[]).findIndex(t=>t.id===d.tres);if(i<0)return;const t=DB.trash.splice(i,1)[0];delete t.deleted;DB.jobs[t.id]=t;openJob(t.id);histRender();status('Kalkylen är återställd.')}
+ else if(d.act==='mallprev'){const x=DB.mall;DB.mall=DB.mallPrev;DB.mallPrev=x;persist();histRender();status('Föregående mall är återställd.')}
  else if(d.act==='logodel'){F.logo='';render();changed()}
  else if(d.act==='install'){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('#instBtn').hidden=true})}}
  else if(d.act==='fnew'){window.showSaveFilePicker({suggestedName:'Kalkyler.json',types:[{description:'Kalkyler',accept:{'application/json':['.json']}}]}).then(h=>fileAttach(h,false)).catch(()=>{})}
@@ -455,12 +492,23 @@ function copy(){
  const c=calc(),o=S.o,L=(a,b)=>a.padEnd(28,' ')+b;
  const txt=['Offert'+(o.nr?' '+o.nr:'')+' – '+o.datum,o.kund?'Kund: '+o.kund:'','',o.beskr,'',...KP.map(k=>L(k,kr(c.k[k]))),L('Summa exkl. moms',kr(c.ex)),L('Moms '+show(S.p.moms)+' %',kr(c.moms)),L('Totalt inkl. moms',kr(c.tot)),...(S.p.rot?[L('Preliminärt ROT-avdrag','−'+kr(c.rot))]:[]),L('Att betala',kr(c.betala))].filter((x,i)=>x!==''||i>1).join('\n');
  try{navigator.clipboard.writeText(txt).then(()=>status('Offerttexten är kopierad.'),()=>status('Kunde inte kopiera.'))}catch(e){status('Kunde inte kopiera.')}}
+const when=ts=>{const d=new Date(ts);return d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})};
+function histRender(){const j=DB.jobs[DB.cur],vs=(j&&j.versions)||[],tr=(DB.trash||[]).filter(t=>Date.now()-(t.deleted||0)<30*864e5);
+ $('#histbody').innerHTML=`<p class="note" style="margin:0 0 10px">Versioner sparas automatiskt när du öppnar en kalkyl och var tionde minut medan du arbetar. Spara en egen version innan större ändringar, till exempel när offerten skickas.</p>
+ <div class="vsave"><input id="vlabel" placeholder="Namn, t.ex. Skickad till kund" aria-label="Namn på versionen"><button class="add" data-act="vsave">Spara version nu</button></div>
+ <h3>Versioner av ${esc(j?j.name:'')}</h3>${vs.length?vs.map((v,i)=>`<div class="hrow"><div>${esc(v.label)}<small>${when(v.ts)}</small></div><b>${kr(v.tot)}</b><button class="add" data-vres="${i}">Återställ</button></div>`).join(''):'<p class="empty">Inga versioner än.</p>'}
+ <h3>Papperskorg</h3>${tr.length?tr.map(t=>`<div class="hrow"><div>${esc(t.name||'Namnlös kalkyl')}<small>Borttagen ${when(t.deleted)}</small></div><span></span><button class="add" data-tres="${esc(t.id)}">Återställ</button></div>`).join(''):'<p class="empty">Inga borttagna kalkyler. Borttagna kalkyler sparas i 30 dagar.</p>'}
+ ${DB.mallPrev!==undefined&&DB.mallPrev!==DB.mall&&('mallPrev' in DB)?`<h3>Mall</h3><div class="hrow"><div>Föregående mall<small>Den mall som gällde innan den senast ändrades</small></div><span></span><button class="add" data-act="mallprev">Återställ</button></div>`:''}`}
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+ const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type!=='checkbox')))return;
+ e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo()});
 function route(){const v=location.hash==='#offert'?'offert':'kalkyl';$('#v-kalkyl').hidden=v!=='kalkyl';$('#v-offert').hidden=v!=='offert';
  for(const a of document.querySelectorAll('.tabs a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 addEventListener('hashchange',route);
 
 $('#kps').innerHTML=KP.map((k,i)=>`<div class="kp"><span>${k}</span><div class="tr"><div class="fl${i?'':' a'}" id="fl${i}"></div></div><b id="kv${i}"></b></div>`).join('');
 render();jobList();route();if(planRO)planRO.observe($('#plan'));
+lastStr=JSON.stringify(S);snapshot('Öppnad');undoBtns();
 status(STORE?'Sparas automatiskt i den här webbläsaren':'Webbläsaren tillåter inte sparande här. Ladda ner en säkerhetskopia.');
 if(STORE&&!localStorage.getItem(DBKEY))persist();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
