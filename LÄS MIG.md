@@ -53,4 +53,6 @@ Du som utvecklare ser inga av användarens kalkyler. De finns bara på hans dato
 - **Standardposter och priser för en ny kalkyl:** funktionen `DEF()`. Användaren kan också spara en egen mall i appen.
 - **Parametrar i rutnätet:** listan `PF`.
 - **Offertens innehåll och utseende:** `offertBody()` och `OCSS`.
+- **Juridiska texter på offerten:** pristyperna i `PRIS`, ROT-villkoren i `rotTxt` och ångerrätten i `anger`, alla i `offertBody()`. Kontrollera dem mot Skatteverket och Konsumentverket när regler ändras, till exempel ROT-procent och tak.
+- **Företagsuppgifter och logga:** sparas gemensamt för alla kalkyler i `DB.firma` (formuläret `FF`).
 - **Beräkningarna:** `calc()`.

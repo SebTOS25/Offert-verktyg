@@ -96,6 +96,8 @@ tr.off td:not(.chk){opacity:.4}
 .og2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-bottom:22px}
 .og2 .wide{grid-column:1/-1}
 .og2 h3{grid-column:1/-1;margin:6px 0 0;font-size:18px}
+.ck{display:flex!important;align-items:center;gap:8px;font-size:15px!important;color:var(--ink)!important;min-height:44px;cursor:pointer}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lrow .add{margin-top:0}.lgp{max-height:56px;max-width:200px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px}
 .paper{background:#fff;color:#14212a;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 40px rgba(0,0,0,.14);padding:clamp(20px,4vw,48px);position:sticky;top:16px}
 .dock{position:sticky;bottom:0;z-index:5;background:var(--pet2);color:#fff;padding:10px max(4vw,16px);display:flex;gap:8px 22px;flex-wrap:wrap;font-size:14px}
 .dock b{font-family:Archivo,sans-serif;font-size:16px;white-space:nowrap}
@@ -144,7 +146,7 @@ tr.off td:not(.chk){opacity:.4}
   <section class="card">
    <h2>Rum och parametrar</h2>
    <div class="pc"><div class="pg" id="params"></div><div><div class="fig"><svg id="plan" role="img" aria-label="Planskiss av rummet"></svg></div><p class="cap">Skissen ritas från måtten. Sätt urtaget till 0 för ett rektangulärt rum.</p></div></div>
-   <p class="note">Bocka ur rader eller hela sektioner som inte ska vara med, så räknas de bort från kalkylen och offerten. Kursiva värden räknas automatiskt från rummets mått och timpriset. Skriv över ett värde för att låsa det, och tryck ⟲ för att räkna automatiskt igen. Vår kostnad per timme (lön och avgifter) används bara för täckningsbidraget och syns aldrig för kunden. Förifyllda priser för underentreprenörer, matta, sidoljus och badrumsinredning är uppskattningar: byt mot era egna.</p>
+   <p class="note">Bocka ur rader eller hela sektioner som inte ska vara med, så räknas de bort från kalkylen och offerten. Kursiva värden räknas automatiskt från rummets mått och timpriset. Skriv över ett värde för att låsa det, och tryck ⟲ för att räkna automatiskt igen. Vår kostnad per timme (lön och avgifter) används bara för att räkna marginalen och syns aldrig för kunden. Marginal på allt läggs på alla poster och syns inte som egen rad på offerten. Förifyllda priser för underentreprenörer, matta, sidoljus och badrumsinredning är uppskattningar: byt mot era egna.</p>
   </section>
   <div id="secs"></div>
   <button class="add" data-act="addsec">+ Ny sektion</button>
@@ -195,7 +197,7 @@ let seq=0;const uid=()=>'i'+Date.now().toString(36)+(seq++).toString(36);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+n);return iso(d)};
 const BESKR='Renovering och utökning av badrum, ca 9,3 m² golvyta och 2,40 m takhöjd.\n\nI uppdraget ingår:\n– rivning av golv, väggar, tak och en innervägg\n– igensättning av dörr 90×210 och nytt sidoljus 40×190\n– nya väggar med plywood och gips, gipstak samt golv med spånskiva och rotnät\n– våtrumsmatta på golv och väggar\n– avlopp, rördragning och el\n– montering av badrumsinredning\n– bortforsling av rivningsmassor';
-const VILLKOR='Offerten gäller under angiven tid. Priset avser arbete och material enligt uppdragsbeskrivningen. Tillkommande arbeten och ändringar debiteras efter överenskommelse.\nROT-avdraget är preliminärt och förutsätter att beställaren har utrymme för avdrag och att Skatteverket godkänner begäran. Medges inte avdraget helt eller delvis debiteras mellanskillnaden.\nBetalningsvillkor 30 dagar netto. För uppdraget gäller Hantverkarformuläret 17.';
+const VILLKOR='Tilläggs- och ändringsarbeten som beställaren begär ingår inte i priset och debiteras efter överenskommelse.\nBetalningsvillkor 30 dagar netto. För uppdraget gäller Hantverkarformuläret 17.';
 
 function DEF(){
  const r=(n,t,a,u,pr,x={})=>({id:uid(),n,t,a,u,pr,...x});
@@ -203,8 +205,8 @@ function DEF(){
  const A=(n,h,x={})=>r(n,'Arbete',h,'h',0,{r:'tim',r0:'tim',...x});
  const S=(n,rows)=>({id:uid(),n,rows});
  return{ts:0,
- p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
- o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',fastighet:'',pnr:'',nr:'',datum:iso(new Date()),giltig:'30',beskr:BESKR,villkor:VILLKOR,fNamn:'',fAdress:'',fOrg:'',fTel:'',fEpost:''},
+ p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,marg:0,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
+ o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
  sec:[
   S('Förberedelse',[A('Etablering, skyddstäckning, avstängning av vatten',3),A('Planering, inköp och materialhämtning',4)]),
   S('Rivning',[A('Rivning golv (plastmatta och underlag)',6),A('Rivning väggar (tapet, panel, skivor)',10),A('Rivning tak',4),A('Rivning innervägg inkl. dörr',6),A('Rivning befintlig inredning (bänk, skåp, tvättho)',3),A('Bärning och lastning av rivningsmassor',5)]),
@@ -225,10 +227,13 @@ const norm=x=>{const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})}
 let STORE=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){STORE=false}
 let DB={jobs:{},cur:null,mall:null};
 try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&d.jobs)DB={mall:null,...d}}catch(e){}
-function fromMall(){const m=DB.mall?norm(clone(DB.mall)):DEF();Object.assign(m.o,{kund:'',adress:'',fastighet:'',pnr:'',nr:'',datum:iso(new Date())});return m}
+function fromMall(){const m=DB.mall?norm(clone(DB.mall)):DEF();Object.assign(m.o,KUNDTOM,{datum:iso(new Date())});return m}
 function addJob(x,name){const id=uid();DB.jobs[id]={id,name:name||x.o.titel||'Namnlös kalkyl',upd:Date.now(),S:x};DB.cur=id;return id}
 if(!DB.cur||!DB.jobs[DB.cur]){const ids=Object.keys(DB.jobs).sort((a,b)=>DB.jobs[b].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(DEF())}
 let S=norm(DB.jobs[DB.cur].S);DB.jobs[DB.cur].S=S;
+if(!DB.firma){const o=S.o;DB.firma={namn:o.fNamn||'',org:o.fOrg||'',adress:o.fAdress||'',tel:o.fTel||'',epost:o.fEpost||'',bankgiro:'',momsreg:'',fskatt:true,logo:''}}
+const F=DB.firma;
+const KUNDTOM={kund:'',adress:'',pnr:'',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',nr:''};
 
 const allRows=()=>S.sec.flatMap(s=>s.rows);
 const on=r=>r.on!==false;
@@ -245,15 +250,28 @@ function calc(){
  for(const r of all)if(on(r)&&r.t==='Arbete'&&!(r.l&&r.l.b==='dagar'))tim+=qty(r,d,0);
  const dagar=Math.ceil(tim/Math.max(1,S.p.dag*S.p.folk))||0;
  const R={},k={Arbetskostnad:0,Material:0,Servicebil:0,Sophantering:0};let kost=0;
- for(const r of all){const q=qty(r,d,dagar),pr=price(r),own=r.t==='Arbete',c=own?q*S.p.timkost:q*pr,kp=own?q*pr:c*(1+markup(r.t));R[r.id]={q,pr,c,kp};if(!on(r))continue;kost+=c;k[kpost(r.t)]=(k[kpost(r.t)]||0)+kp}
+ for(const r of all){const q=qty(r,d,dagar),pr=price(r),own=r.t==='Arbete',c=own?q*S.p.timkost:q*pr,kp=(own?q*pr:c*(1+markup(r.t)))*(1+S.p.marg/100);R[r.id]={q,pr,c,kp};if(!on(r))continue;kost+=c;k[kpost(r.t)]=(k[kpost(r.t)]||0)+kp}
  const ex=KP.reduce((a,x)=>a+k[x],0),moms=ex*S.p.moms/100,tot=ex+moms,arbInk=k.Arbetskostnad*(1+S.p.moms/100);
- const rot=S.p.rot?Math.floor(Math.min(arbInk*S.p.rotPct/100,S.p.rotTak*S.p.rotPers)):0;
- return{d,tim,dagar,R,k,ex,moms,tot,arbInk,rot,betala:Math.round(tot-rot),kost,tb:ex-kost}}
+ const base=arbInk*S.p.rotPct/100;let r1=0,r2=0;
+ if(S.p.rot){if(S.p.rotPers>=2){const a=Math.min(100,Math.max(0,num(S.o.andel)))/100;r1=Math.floor(Math.min(base*a,S.p.rotTak));r2=Math.floor(Math.min(base*(1-a),S.p.rotTak))}else r1=Math.floor(Math.min(base,S.p.rotTak))}
+ const rot=r1+r2;
+ return{d,tim,dagar,R,k,ex,moms,tot,arbInk,rot,r1,r2,betala:Math.round(tot-rot),kost,tb:ex-kost}}
 
-const PF=[['lang','Längd','mm'],['bred','Bredd','mm'],['ulang','Urtag i hörnet, längd','mm'],['ubred','Urtag i hörnet, djup','mm'],['hojdmm','Takhöjd','mm'],['oppningar','Avdrag dörr/fönster','m²'],['spill','Spill','%'],['timpris','Timpris till kund','kr/h'],['timkost','Vår kostnad per timme','kr/h'],['pMat','Påslag material','%'],['pUE','Påslag UE','%'],['bil','Servicebil','kr/dag'],['folk','Hantverkare på plats','st'],['dag','Timmar per dag','h'],['moms','Moms','%'],['rot','ROT-avdrag',''],['rotPers','Personer med ROT','st'],['rotPct','ROT','%'],['rotTak','ROT-tak per person','kr']];
-const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Giltig antal dagar'],['Kund'],['kund','Namn'],['adress','Adress'],['fastighet','Fastighetsbeteckning / BRF och lgh'],['pnr','Personnummer (för ROT)'],['Text på offerten'],['beskr','Uppdragsbeskrivning','area'],['villkor','Villkor','area'],['Ditt företag'],['fNamn','Företagsnamn'],['fOrg','Organisationsnummer'],['fAdress','Adress','',1],['fTel','Telefon'],['fEpost','E-post']];
-const pField=([k,l,u])=>k==='rot'?`<div class="f"><label for="p-rot">${l}</label><div class="in"><select id="p-rot" data-p="rot"><option${S.p.rot?' selected':''}>Ja</option><option${S.p.rot?'':' selected'}>Nej</option></select></div></div>`:`<div class="f"><label for="p-${k}">${l}</label><div class="in"><input id="p-${k}" data-p="${k}" inputmode="decimal" value="${show(S.p[k])}"><span class="u">${u}</span></div></div>`;
-const oField=([k,l,t,w])=>!l?`<h3>${k}</h3>`:`<div class="f${t==='area'||w?' wide':''}"><label for="o-${k}">${l}</label><div class="in">${t==='area'?`<textarea id="o-${k}" data-o="${k}">${esc(S.o[k])}</textarea>`:`<input id="o-${k}" data-o="${k}" type="${t==='date'?'date':'text'}" value="${esc(S.o[k])}">`}</div></div>`;
+const PF=[['lang','Längd','mm'],['bred','Bredd','mm'],['ulang','Urtag i hörnet, längd','mm'],['ubred','Urtag i hörnet, djup','mm'],['hojdmm','Takhöjd','mm'],['oppningar','Avdrag dörr/fönster','m²'],['spill','Spill','%'],['timpris','Timpris till kund','kr/h'],['timkost','Vår kostnad per timme','kr/h'],['pMat','Påslag material','%'],['pUE','Påslag UE','%'],['marg','Marginal på allt','%'],['bil','Servicebil','kr/dag'],['folk','Hantverkare på plats','st'],['dag','Timmar per dag','h'],['moms','Moms','%'],['rot','ROT-avdrag',''],['rotPers','Personer med ROT','st'],['rotPct','ROT','%'],['rotTak','ROT-tak per person','kr']];
+const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Giltig antal dagar'],['pristyp','Pristyp','sel:Fast pris|Ungefärligt pris|Löpande räkning'],['utanfor','Avtalet skrivs hos kunden eller annars utanför vår lokal (ger ångerrätt)','chk',1],
+ ['Beställare och bostad'],['kund','Namn'],['pnr','Personnummer'],['adress','Adress','',1],['bostad','Bostadstyp','sel:Småhus|Bostadsrätt|Ägarlägenhet'],['fastighet','Fastighetsbeteckning','','',o=>o.bostad!=='Bostadsrätt'],['brfOrg','Bostadsrättsföreningens org.nr','','',o=>o.bostad==='Bostadsrätt'],['lgh','Lägenhetsnummer','','',o=>o.bostad==='Bostadsrätt'],
+ ['ROT-avdrag'],['rotPers','Antal personer som delar ROT','rotp'],['kund2','Köpare 2, namn','','',()=>S.p.rotPers>=2],['pnr2','Köpare 2, personnummer','','',()=>S.p.rotPers>=2],['andel','Köpare 1:s andel av avdraget (%)','','',()=>S.p.rotPers>=2],
+ ['Text på offerten'],['beskr','Uppdragsbeskrivning','area'],['villkor','Övriga villkor','area']];
+const FF=[['namn','Företagsnamn'],['org','Organisationsnummer'],['adress','Adress','',1],['tel','Telefon'],['epost','E-post'],['bankgiro','Bankgiro'],['momsreg','Momsregistreringsnummer'],['fskatt','Godkänd för F-skatt','chk']];
+const pField=([k,l,u])=>k==='rotPers'?`<div class="f"><label for="p-rotPers">${l}</label><div class="in"><select id="p-rotPers" data-p="rotPers">${[1,2].map(n=>`<option value="${n}"${S.p.rotPers==n?' selected':''}>${n}</option>`).join('')}</select></div></div>`:k==='rot'?`<div class="f"><label for="p-rot">${l}</label><div class="in"><select id="p-rot" data-p="rot"><option${S.p.rot?' selected':''}>Ja</option><option${S.p.rot?'':' selected'}>Nej</option></select></div></div>`:`<div class="f"><label for="p-${k}">${l}</label><div class="in"><input id="p-${k}" data-p="${k}" inputmode="decimal" value="${show(S.p[k])}"><span class="u">${u}</span></div></div>`;
+const fld=(id,attr,k,l,t,w,val)=>{
+ if(t==='chk')return `<div class="f wide"><label class="ck"><input type="checkbox" id="${id}" ${attr}="${k}"${val?' checked':''}> ${l}</label></div>`;
+ if(t==='rotp')return `<div class="f"><label for="${id}">${l}</label><div class="in"><select id="${id}" data-p="rotPers">${[1,2].map(n=>`<option value="${n}"${S.p.rotPers==n?' selected':''}>${n}</option>`).join('')}</select></div></div>`;
+ const inner=t==='area'?`<textarea id="${id}" ${attr}="${k}">${esc(val)}</textarea>`:t&&t.startsWith('sel:')?`<select id="${id}" ${attr}="${k}">${t.slice(4).split('|').map(x=>`<option${x===val?' selected':''}>${x}</option>`).join('')}</select>`:`<input id="${id}" ${attr}="${k}" type="${t==='date'?'date':'text'}" value="${esc(val)}">`;
+ return `<div class="f${t==='area'||w?' wide':''}"><label for="${id}">${l}</label><div class="in">${inner}</div></div>`};
+const oField=([k,l,t,w,cond])=>!l?`<h3>${k}</h3>`:cond&&!cond(S.o)?'':fld('o-'+k,'data-o',k,l,t,w,S.o[k]);
+const firmaForm=()=>`<h3>Ditt företag</h3><p class="note wide" style="margin:0">Gäller alla kalkyler.</p>${FF.map(([k,l,t,w])=>fld('fi-'+k,'data-fi',k,l,t,w,F[k])).join('')}
+<div class="f wide"><label>Logotyp</label><div class="lrow">${F.logo?`<img src="${esc(F.logo)}" alt="Logotyp" class="lgp">`:''}<button class="add" data-act="logo">${F.logo?'Byt logga':'Ladda upp logga'}</button>${F.logo?'<button class="add" data-act="logodel">Ta bort loggan</button>':''}<input type="file" id="logofile" accept="image/*" hidden></div></div>`;
 const rowHTML=r=>`<tr id="tr-${r.id}"${on(r)?'':' class="off"'}>
 <td class="chk"><input type="checkbox" data-r="${r.id}" data-f="on"${on(r)?' checked':''} aria-label="Med i offerten"></td>
 <td><input data-r="${r.id}" data-f="n" value="${esc(r.n)}" placeholder="Beskriv posten" aria-label="Post"></td>
@@ -271,21 +289,44 @@ function render(){
  $('#titel').value=S.o.titel||'';
  $('#params').innerHTML=PF.map(pField).join('')+`<div class="f calc"><label>Golvyta</label><div class="in"><output id="cg"></output><span class="u">m²</span></div></div><div class="f calc"><label>Omkrets</label><div class="in"><output id="co"></output><span class="u">m</span></div></div><div class="f calc"><label>Väggyta netto</label><div class="in"><output id="cv"></output><span class="u">m²</span></div></div><div class="f calc"><label>Takyta</label><div class="in"><output id="ct"></output><span class="u">m²</span></div></div>`;
  $('#secs').innerHTML=S.sec.map(secHTML).join('');
- $('#oform').innerHTML=`<div class="og2">${OF.map(oField).join('')}</div>`;
+ $('#oform').innerHTML=`<div class="og2">${OF.map(oField).join('')}${firmaForm()}</div>`;
  update()}
 
+const PRIS={'Fast pris':c=>'Priset är ett fast pris för arbetet enligt uppdragsbeskrivningen.',
+ 'Ungefärligt pris':c=>'Priset är ett ungefärligt pris. Enligt konsumenttjänstlagen får det inte överskridas med mer än 15 procent, om inte annat har avtalats.',
+ 'Löpande räkning':c=>'Arbetet debiteras löpande efter faktisk tidsåtgång och åtgång av material, med timpris '+kr(S.p.timpris*(1+S.p.marg/100))+' exkl. moms. Den beräknade summan ovan räknas som en ungefärlig prisuppgift och får enligt konsumenttjänstlagen inte överskridas med mer än 15 procent, om inte annat har avtalats.'};
 function offertBody(c){
- const o=S.o,firma=[o.fAdress,o.fOrg&&('Org.nr '+o.fOrg+' · Godkänd för F-skatt')].filter(Boolean);
- const kund=[o.kund,o.adress,o.fastighet&&('Fastighet/BRF: '+o.fastighet),o.pnr&&('Personnr: '+o.pnr)].filter(Boolean);
- const kont=[o.fTel&&('Tel '+o.fTel),o.fEpost].filter(Boolean);
- return `<div class="ofr"><div class="oh"><div><div class="of">${esc(o.fNamn||'Företagsnamn')}</div><div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
-<div class="og"><div><div class="ol">Kund</div>${kund.map(esc).join('<br>')}</div><div><div class="ol">Kontakt</div>${kont.map(esc).join('<br>')}</div></div>
+ const o=S.o,two=S.p.rotPers>=2,brf=o.bostad==='Bostadsrätt';
+ const firma=[F.adress,F.org&&('Org.nr '+F.org),F.momsreg&&('Momsreg.nr '+F.momsreg),F.fskatt?'Godkänd för F-skatt':'',F.bankgiro&&('Bankgiro '+F.bankgiro),F.tel&&('Tel '+F.tel),F.epost].filter(Boolean);
+ const best=[o.kund,o.pnr&&('Personnr '+o.pnr),two&&o.kund2,two&&o.pnr2&&('Personnr '+o.pnr2)].filter(Boolean);
+ const bost=[o.adress,o.bostad,brf?(o.brfOrg&&('BRF org.nr '+o.brfOrg)):(o.fastighet&&('Fastighet '+o.fastighet)),brf&&o.lgh&&('Lägenhet '+o.lgh)].filter(Boolean);
+ const pct=show(S.p.rotPct),L=a=>'<ul>'+a.filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ const rotTxt=S.p.rot?L([
+  `Preliminärt ROT-avdrag ${kr(c.rot)}, beräknat som ${pct} % av arbetskostnaden inklusive moms (${kr(c.arbInk)}). Material, servicebil och avfallshantering ger inte rätt till avdrag.`,
+  two?`Avdraget fördelas mellan beställarna: ${esc(o.kund||'Köpare 1')} ${kr(c.r1)} och ${esc(o.kund2||'Köpare 2')} ${kr(c.r2)}.`:'',
+  'Avdraget görs direkt på fakturan. Vi begär utbetalning av motsvarande belopp från Skatteverket när arbetet är utfört och betalt.',
+  'För rätt till avdrag ska beställaren äga bostaden när arbetet utförs och själv, eller genom sina föräldrar, använda den som permanent- eller fritidsbostad. Beställaren ska ha fyllt 18 år och betala tillräckligt med skatt för att kunna utnyttja avdraget.',
+  `ROT-avdraget är högst ${kr(S.p.rotTak)} per person och år, och rot- och rutavdrag tillsammans högst 75 000 kr. Beställaren ansvarar för att kontrollera sitt kvarvarande utrymme, till exempel i Skatteverkets e-tjänst Mina skattereduktioner.`,
+  'Betalningen måste ske elektroniskt och vara spårbar, till exempel med bankgiro, kort eller Swish. Kontant betalning ger inte rätt till avdrag.',
+  'Avdrag medges inte för arbete som utförs av en närstående till beställaren.',
+  o.bostad==='Bostadsrätt'?'För bostadsrätt gäller avdraget arbete inne i lägenheten, inte i gemensamma utrymmen.':'För småhus gäller avdraget inte nybyggnad, och inte om- eller tillbyggnad inom fem år från husets värdeår.',
+  'Beställaren ska lämna personnummer samt '+(brf?'bostadsrättsföreningens organisationsnummer och lägenhetsnummer':'fastighetsbeteckning')+', så att vi kan begära utbetalning.',
+  'Medges inte avdraget helt eller delvis, till exempel för att utrymmet inte räcker eller villkoren inte är uppfyllda, betalar beställaren mellanskillnaden.',
+  F.fskatt?'Vi är godkända för F-skatt.':''
+ ]):'';
+ const anger=o.utanfor?L(['Avtalet ingås utanför vår affärslokal. Beställaren har därför rätt att ångra avtalet inom 14 dagar från den dag avtalet ingicks, enligt lagen om distansavtal och avtal utanför affärslokaler. Ångerrätten utövas genom ett meddelande till oss, till exempel med Konsumentverkets standardformulär för ångerrätt, som bifogas.',
+  'Vill beställaren att arbetet påbörjas inom ångerfristen behöver det begäras uttryckligen. Ångrar beställaren sig därefter betalar beställaren för den del av arbetet som redan har utförts.',
+  'Ångerrätten upphör när arbetet är helt utfört, om beställaren har begärt att arbetet ska påbörjas under ångerfristen.']):'';
+ return `<div class="ofr"><div class="oh"><div>${F.logo?`<img class="lg" src="${esc(F.logo)}" alt="">`:''}<div class="of">${esc(F.namn||'Företagsnamn')}</div><div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
+<div class="og"><div><div class="ol">Beställare</div>${best.map(esc).join('<br>')}</div><div><div class="ol">Arbetsplats</div>${bost.map(esc).join('<br>')}</div></div>
 <div class="ol">Uppdrag</div><p>${esc(o.beskr)}</p>
 <table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
-<tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
-${S.p.rot?`<p class="os" style="margin-top:8px">Underlag för ROT-avdrag: arbetskostnad ${kr(c.arbInk)} inkl. moms.</p>`:''}
-<div class="ol">Villkor</div><p>${esc(o.villkor)}</p>
-<div class="sig"><div>Ort och datum</div><div>Beställarens underskrift</div></div></div>`}
+<tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala${S.p.rot?' efter ROT-avdrag':''}</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
+<div class="ol">Pris</div><p>${esc((PRIS[o.pristyp]||PRIS['Fast pris'])(c))} Offerten gäller till och med ${esc(addDays(o.datum,num(o.giltig)))}.</p>
+${S.p.rot?`<div class="ol">ROT-avdrag</div>${rotTxt}`:''}
+${o.utanfor?`<div class="ol">Ångerrätt</div>${anger}`:''}
+<div class="ol">Övriga villkor</div><p>${esc(o.villkor)}</p>
+<div class="sig">${['Ort och datum',two?'Beställare 1':'Beställarens underskrift',...(two?['Beställare 2']:[]),'För '+(F.namn||'företaget')].map(t=>`<div>${esc(t)}</div>`).join('')}</div></div>`}
 
 const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-width:760px;margin:0 auto}
 .ofr .oh{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #0f4c5c;padding-bottom:16px}
@@ -296,7 +337,8 @@ const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-
 .ofr th{font-size:12px;color:#4a5a63}.ofr .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ofr tfoot td{border-bottom:0;padding:5px 6px}.ofr tr.sum td{border-top:2px solid #14212a;font-weight:700;padding-top:9px}
 .ofr tr.pay td{font:800 18px Archivo,Arial,sans-serif;background:#eaf2f4;padding:12px 6px}
-.ofr .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}`;
+.ofr ul{margin:0 0 8px;padding-left:18px}.ofr li{margin:3px 0;font-size:13px}.ofr .lg{max-height:64px;max-width:220px;display:block;margin-bottom:8px}
+.ofr .sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px 28px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}`;
 $('#ocss').textContent=OCSS;
 
 let lastD=null;
@@ -325,14 +367,14 @@ function update(){
  const mx=Math.max(1,...KP.map(k=>c.k[k]));
  KP.forEach((k,i)=>{document.getElementById('fl'+i).style.width=(c.k[k]/mx*100).toFixed(1)+'%';document.getElementById('kv'+i).textContent=kr(c.k[k])});
  const tbp=c.ex?show(Math.round(c.tb/c.ex*1000)/10)+' %':'–';
- $('#int').innerHTML=[['Vår kostnad',kr(c.kost)],['Täckningsbidrag',kr(c.tb)],['TB',tbp],['Egna timmar',show(c.tim)+' h'],['Servicebil',c.dagar+' dagar']].map(([l,v])=>`<div class="chip">${l}<b>${v}</b></div>`).join('');
- $('#dock').innerHTML=`<span>Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>TB <b>${tbp}</b></span><span>Egna timmar <b>${show(c.tim)} h</b></span>`;
+ $('#int').innerHTML=[['Vår kostnad',kr(c.kost)],['Täckningsbidrag',kr(c.tb)],['Marginal',tbp],['Egna timmar',show(c.tim)+' h'],['Servicebil',c.dagar+' dagar']].map(([l,v])=>`<div class="chip">${l}<b>${v}</b></div>`).join('');
+ $('#dock').innerHTML=`<span>Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>Marginal <b>${tbp}</b></span><span>Egna timmar <b>${show(c.tim)} h</b></span>`;
  $('#paper').innerHTML=offertBody(c)}
 
 let dt=0;
 const status=t=>{$('#status').textContent=t};
-const payload=()=>({app:'badrumskalkyl',version:1,saved:new Date().toISOString(),jobs:DB.jobs,mall:DB.mall});
-function mergeData(d){if(!d||!d.jobs)throw new Error('format');let n=0;for(const j of Object.values(d.jobs)){if(!j||!j.id||!j.S)continue;const h=DB.jobs[j.id];if(!h||(j.upd||0)>(h.upd||0)){DB.jobs[j.id]=j;n++}}if(d.mall&&!DB.mall)DB.mall=d.mall;return n}
+const payload=()=>({app:'badrumskalkyl',version:1,saved:new Date().toISOString(),jobs:DB.jobs,mall:DB.mall,firma:DB.firma});
+function mergeData(d){if(!d||!d.jobs)throw new Error('format');let n=0;for(const j of Object.values(d.jobs)){if(!j||!j.id||!j.S)continue;const h=DB.jobs[j.id];if(!h||(j.upd||0)>(h.upd||0)){DB.jobs[j.id]=j;n++}}if(d.mall&&!DB.mall)DB.mall=d.mall;if(d.firma&&!F.namn&&!F.logo)Object.assign(F,d.firma);return n}
 /* Sparfil på datorn (File System Access API, Chrome och Edge) */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('kalkyl-fil',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>open().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
@@ -362,8 +404,9 @@ function openJob(id){if(!DB.jobs[id])return;DB.cur=id;S=norm(DB.jobs[id].S);DB.j
 
 document.addEventListener('input',e=>{
  const t=e.target,d=t.dataset;
- if(d.p){S.p[d.p]=d.p==='rot'?t.value==='Ja':num(t.value)}
- else if(d.o){S.o[d.o]=t.value}
+ if(d.p){S.p[d.p]=d.p==='rot'?t.value==='Ja':num(t.value);if(d.p==='rotPers'){render()}}
+ else if(d.o){S.o[d.o]=t.type==='checkbox'?t.checked:t.value;if(d.o==='bostad'){render()}}
+ else if(d.fi){F[d.fi]=t.type==='checkbox'?t.checked:t.value}
  else if(d.sc){const s=S.sec.find(x=>x.id===d.sc);if(s)for(const r of s.rows){r.on=t.checked;const c=document.querySelector(`input[data-r="${r.id}"][data-f="on"]`);if(c)c.checked=t.checked}}
  else if(d.s){const s=S.sec.find(x=>x.id===d.s);if(s)s.n=t.value}
  else if(d.r){const r=find(d.r);if(!r)return;const f=d.f;
@@ -386,10 +429,12 @@ document.addEventListener('click',e=>{
  else if(d.act==='new'){addJob(fromMall(),'Ny kalkyl');S=DB.jobs[DB.cur].S;S.o.titel='Ny kalkyl';render();jobList();persist();$('#titel').focus();$('#titel').select()}
  else if(d.act==='dup'){const x=clone(S);x.o.titel=(S.o.titel||'Kalkyl')+' (kopia)';addJob(x);S=x;render();jobList();persist()}
  else if(d.act==='delj'){if(!arm(b,'Klicka igen för att ta bort'))return;delete DB.jobs[DB.cur];const ids=Object.keys(DB.jobs).sort((a,c)=>DB.jobs[c].upd-DB.jobs[a].upd);if(ids.length)DB.cur=ids[0];else addJob(fromMall());openJob(DB.cur);status('Kalkylen är borttagen')}
- else if(d.act==='mall'){const m=clone(S);Object.assign(m.o,{kund:'',adress:'',fastighet:'',pnr:'',nr:''});DB.mall=m;persist();status('Mallen är sparad. Ny kalkyl utgår nu från den.')}
+ else if(d.act==='mall'){const m=clone(S);Object.assign(m.o,KUNDTOM);DB.mall=m;persist();status('Mallen är sparad. Ny kalkyl utgår nu från den.')}
  else if(d.act==='mallreset'){if(!arm(b,'Klicka igen för att återställa mallen'))return;DB.mall=null;persist();status('Standardmallen gäller igen för nya kalkyler.')}
  else if(d.act==='export')exportAll();
  else if(d.act==='import')$('#impfile').click()
+ else if(d.act==='logo')$('#logofile').click()
+ else if(d.act==='logodel'){F.logo='';render();changed()}
  else if(d.act==='install'){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('#instBtn').hidden=true})}}
  else if(d.act==='fnew'){window.showSaveFilePicker({suggestedName:'Kalkyler.json',types:[{description:'Kalkyler',accept:{'application/json':['.json']}}]}).then(h=>fileAttach(h,false)).catch(()=>{})}
  else if(d.act==='fopen'){window.showOpenFilePicker({types:[{description:'Kalkyler',accept:{'application/json':['.json']}}]}).then(async([h])=>{const p=await h.requestPermission({mode:'readwrite'});if(p==='granted')await fileAttach(h,true);else fstat('Utan skrivbehörighet kan filen inte användas som sparfil.',true)}).catch(()=>{})}
@@ -397,6 +442,9 @@ document.addEventListener('click',e=>{
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instBtn').hidden=false});
 addEventListener('appinstalled',()=>{$('#instBtn').hidden=true;status('Appen är installerad.')});
 $('#jobsel').addEventListener('change',e=>openJob(e.target.value));
+document.addEventListener('change',e=>{if(e.target.id!=='logofile')return;const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{const k=Math.min(1,600/img.width,240/img.height),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*k));cv.height=Math.max(1,Math.round(img.height*k));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);F.logo=cv.toDataURL('image/png');URL.revokeObjectURL(url);render();changed();status('Loggan är sparad.')};
+ img.onerror=()=>{URL.revokeObjectURL(url);status('Bilden kunde inte läsas.')};img.src=url});
 $('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();
  rd.onload=()=>{try{const n=mergeData(JSON.parse(rd.result));openJob(DB.jobs[DB.cur]?DB.cur:Object.keys(DB.jobs)[0]);status(n+' kalkyler inlästa')}catch(err){status('Filen kunde inte läsas som säkerhetskopia.')}e.target.value=''};rd.readAsText(f)});
 function arm(b,txt){if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.orig;return true}b.dataset.orig=b.textContent;b.dataset.arm='1';b.textContent=txt;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.orig}},4000);return false}
