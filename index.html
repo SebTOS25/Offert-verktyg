@@ -266,7 +266,7 @@ function DEF(){
  const S=(n,rows)=>({id:uid(),n,rows});
  return{ts:0,
  p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,marg:0,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
- o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',betdagar:'30',pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
+ o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',betdagar:'30',bil_Arbetskostnad:false,bil_Material:false,bil_Servicebil:false,bil_Sophantering:false,bilPris:true,pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
  sec:[
   S('Förberedelse',[A('Etablering, skyddstäckning, avstängning av vatten',3),A('Planering, inköp och materialhämtning',4)]),
   S('Rivning',[A('Rivning golv (plastmatta och underlag)',6),A('Rivning väggar (tapet, panel, skivor)',10),A('Rivning tak',4),A('Rivning innervägg inkl. dörr',6),A('Rivning befintlig inredning (bänk, skåp, tvättho)',3),A('Bärning och lastning av rivningsmassor',5)]),
@@ -319,6 +319,7 @@ function calc(){
 
 const PF=[['lang','Längd','mm'],['bred','Bredd','mm'],['ulang','Urtag i hörnet, längd','mm'],['ubred','Urtag i hörnet, djup','mm'],['hojdmm','Takhöjd','mm'],['oppningar','Avdrag dörr/fönster','m²'],['spill','Spill','%'],['timpris','Timpris till kund','kr/h'],['timkost','Vår kostnad per timme','kr/h'],['pMat','Påslag material','%'],['pUE','Påslag UE','%'],['marg','Marginal på allt','%'],['bil','Servicebil','kr/dag'],['folk','Hantverkare på plats','st'],['dag','Timmar per dag','h'],['moms','Moms','%'],['rot','ROT-avdrag',''],['rotPers','Personer med ROT','st'],['rotPct','ROT','%'],['rotTak','ROT-tak per person','kr']];
 const OF=[['Offert'],['nr','Offertnummer'],['datum','Offertdatum','date'],['giltig','Offerten giltig (dagar)'],['betdagar','Betalningsvillkor (dagar netto)'],['pristyp','Pristyp','sel:Fast pris|Ungefärligt pris|Löpande räkning'],['utanfor','Avtalet skrivs hos kunden eller annars utanför vår lokal (ger ångerrätt)','chk',1],
+ ['Bilagor med specifikation'],['bil_Arbetskostnad','Bilaga: arbetskostnad','chk',1],['bil_Material','Bilaga: material','chk',1],['bil_Servicebil','Bilaga: servicebil','chk',1],['bil_Sophantering','Bilaga: sophantering','chk',1],['bilPris','Visa antal och à-pris i bilagorna (annars bara belopp per post)','chk',1],
  ['Beställare och bostad'],['kund','Namn'],['pnr','Personnummer'],['adress','Adress','',1],['bostad','Bostadstyp','sel:Småhus|Bostadsrätt|Ägarlägenhet'],['fastighet','Fastighetsbeteckning','','',o=>o.bostad!=='Bostadsrätt'],['brfOrg','Bostadsrättsföreningens org.nr','','',o=>o.bostad==='Bostadsrätt'],['lgh','Lägenhetsnummer','','',o=>o.bostad==='Bostadsrätt'],
  ['ROT-avdrag'],['rotPers','Antal personer som delar ROT','rotp'],['kund2','Köpare 2, namn','','',()=>S.p.rotPers>=2],['pnr2','Köpare 2, personnummer','','',()=>S.p.rotPers>=2],['andel','Köpare 1:s andel av avdraget (%)','','',()=>S.p.rotPers>=2],
  ['Text på offerten'],['beskr','Uppdragsbeskrivning','area'],['villkor','Övriga villkor','area']];
@@ -354,6 +355,19 @@ function render(){
  $('#oform').innerHTML=`<div class="og2">${OF.map(oField).join('')}${firmaForm()}</div>`;
  update()}
 
+function fitRound(vals,total){const T=Math.round(total),fl=vals.map(Math.floor);let rest=T-fl.reduce((a,b)=>a+b,0);
+ const ord=vals.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;k<ord.length&&rest>0;k++,rest--)fl[ord[k][1]]++;return fl}
+const nf2=new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2});
+function bilagor(c){const sel=KP.filter(k=>S.o['bil_'+k]);if(!sel.length)return{html:'',nr:{}};const nr={};let html='';
+ sel.forEach((k,i)=>{nr[k]=i+1;const rows=[];for(const s of S.sec)for(const r of s.rows){if(!on(r)||kpost(r.t)!==k)continue;const R_=c.R[r.id];if(!R_.kp)continue;rows.push({s:s.n,r,R:R_})}
+  const amt=fitRound(rows.map(x=>x.R.kp),c.k[k]);const P=!!S.o.bilPris;let last='',body='';
+  rows.forEach((x,j)=>{if(x.s!==last){last=x.s;body+=`<tr class="bs"><td colspan="${P?5:2}">${esc(x.s)}</td></tr>`}
+   const q=x.R.q,ap=q?x.R.kp/q:0;body+=`<tr><td>${esc(x.r.n||'Post')}</td>${P?`<td class="n">${nf2.format(r2(q))}</td><td>${esc(x.r.u||'')}</td><td class="n">${nf2.format(Math.round(ap*100)/100)} kr</td>`:''}<td class="n">${nf0.format(amt[j])}\u00a0kr</td></tr>`});
+  html+=`<div class="bil"><div class="oh2"><div class="ot2">Bilaga ${i+1} – Specifikation av ${k.toLowerCase()}</div><div class="os">Offert${S.o.nr?' '+esc(S.o.nr):''} · ${esc(S.o.datum)}</div></div>
+<table><thead><tr><th>Post</th>${P?'<th class="n">Antal</th><th>Enhet</th><th class="n">À-pris</th>':''}<th class="n">Belopp exkl. moms</th></tr></thead><tbody>${body||`<tr><td colspan="${P?5:2}">Inga poster.</td></tr>`}</tbody>
+<tfoot><tr class="sum"><td colspan="${P?4:1}">Summa ${k.toLowerCase()} exkl. moms</td><td class="n">${kr(c.k[k])}</td></tr></tfoot></table>
+${k==='Arbetskostnad'&&S.p.rot?`<p class="os" style="margin-top:8px">Arbetskostnaden ligger till grund för ROT-avdraget.</p>`:''}</div>`});
+ return{html,nr}}
 const PRIS={'Fast pris':c=>'Priset är ett fast pris för arbetet enligt uppdragsbeskrivningen.',
  'Ungefärligt pris':c=>'Priset är ett ungefärligt pris. Enligt konsumenttjänstlagen får det inte överskridas med mer än 15 procent, om inte annat har avtalats.',
  'Löpande räkning':c=>'Arbetet debiteras löpande efter faktisk tidsåtgång och åtgång av material, med timpris '+kr(S.p.timpris*(1+S.p.marg/100))+' exkl. moms. Den beräknade summan ovan räknas som en ungefärlig prisuppgift och får enligt konsumenttjänstlagen inte överskridas med mer än 15 procent, om inte annat har avtalats.'};
@@ -379,16 +393,17 @@ function offertBody(c){
  const anger=o.utanfor?L(['Avtalet ingås utanför vår affärslokal. Beställaren har därför rätt att ångra avtalet inom 14 dagar från den dag avtalet ingicks, enligt lagen om distansavtal och avtal utanför affärslokaler. Ångerrätten utövas genom ett meddelande till oss, till exempel med Konsumentverkets standardformulär för ångerrätt, som bifogas.',
   'Vill beställaren att arbetet påbörjas inom ångerfristen behöver det begäras uttryckligen. Ångrar beställaren sig därefter betalar beställaren för den del av arbetet som redan har utförts.',
   'Ångerrätten upphör när arbetet är helt utfört, om beställaren har begärt att arbetet ska påbörjas under ångerfristen.']):'';
- return `<div class="ofr"><div class="oh"><div>${F.logo?`<img class="lg" src="${esc(F.logo)}" alt="">`:''}<div class="of">${esc(F.namn||'Företagsnamn')}</div><div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
+ const B=bilagor(c);
+ return `<div class="ofr"><div class="oh"><div>${F.logo?`<img class="lg" src="${esc(F.logo)}" alt="${esc(F.namn||'Logotyp')}">`:`<div class="of">${esc(F.namn||'Företagsnamn')}</div>`}<div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
 <div class="og"><div><div class="ol">Beställare</div>${best.map(esc).join('<br>')}</div><div><div class="ol">Arbetsplats</div>${bost.map(esc).join('<br>')}</div></div>
 <div class="ol">Uppdrag</div><p>${esc(o.beskr)}</p>
-<table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
+<table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}${B.nr[k]?` <span class="os">(se bilaga ${B.nr[k]})</span>`:''}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
 <tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala${S.p.rot?' efter ROT-avdrag':''}</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
 <div class="ol">Pris</div><p>${esc((PRIS[o.pristyp]||PRIS['Fast pris'])(c))} Offerten gäller till och med ${esc(addDays(o.datum,num(o.giltig)))}. Betalningsvillkor ${esc(show(num(o.betdagar)))} dagar netto.</p>
 ${S.p.rot?`<div class="ol">ROT-avdrag</div>${rotTxt}`:''}
 ${o.utanfor?`<div class="ol">Ångerrätt</div>${anger}`:''}
 <div class="ol">Övriga villkor</div><p>${esc(o.villkor)}</p>
-<div class="sig">${['Ort och datum',two?'Beställare 1':'Beställarens underskrift',...(two?['Beställare 2']:[]),'För '+(F.namn||'företaget')].map(t=>`<div>${esc(t)}</div>`).join('')}</div></div>`}
+<div class="sig">${['Ort och datum',two?'Beställare 1':'Beställarens underskrift',...(two?['Beställare 2']:[]),'För '+(F.namn||'företaget')].map(t=>`<div>${esc(t)}</div>`).join('')}</div>${B.html}</div>`}
 
 const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-width:760px;margin:0 auto}
 .ofr .oh{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #0f4c5c;padding-bottom:16px}
@@ -401,6 +416,10 @@ const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-
 .ofr tr.pay td{font:800 18px Archivo,Arial,sans-serif;background:#eaf2f4;padding:12px 6px}
 .ofr ul{margin:0 0 8px;padding-left:18px}.ofr li{margin:3px 0;font-size:13px}.ofr .lg{max-height:64px;max-width:220px;display:block;margin-bottom:8px}
 .ofr .sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px 28px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}
+.ofr .bil{margin-top:40px;padding-top:24px;border-top:3px solid #0f4c5c;break-before:page;page-break-before:always}
+.ofr .oh2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.ofr .ot2{font:700 18px Archivo,Arial,sans-serif;color:#0f4c5c}
+.ofr tr.bs td{font-weight:700;font-size:13px;color:#0f4c5c;background:#f3f7f8;padding:6px}
+@media print{.ofr .bil{margin-top:0;border-top:0;padding-top:0}.ofr tfoot{display:table-row-group}.ofr tr{break-inside:avoid}.ofr tr.bs{break-after:avoid}}
 @media(max-width:560px){.ofr .og{grid-template-columns:1fr}.ofr .ot{font-size:24px}.ofr .oh{gap:12px}}`;
 $('#ocss').textContent=OCSS;
 
