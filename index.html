@@ -117,7 +117,46 @@ tr.off td:not(.chk){opacity:.4}
 .dock b{font-family:Archivo,sans-serif;font-size:16px;white-space:nowrap}
 @media(max-width:900px){.ov{grid-template-columns:minmax(0,1fr)}.paper{position:static}}
 @media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:7em minmax(0,1fr) 6.8em;gap:8px}}
-@media(max-width:600px){.og2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut);padding-top:10px}.stack td:empty{display:none}.out{padding-top:8px}}
+@media(max-width:600px){
+.og2{grid-template-columns:minmax(0,1fr)}
+.top.band{padding:14px 14px 16px}.top .wrap{display:flex;flex-direction:column}
+.bar1{gap:10px}.ttl{font-size:20px;flex:1 1 100%}
+.tabs{width:100%}.tabs a{flex:1;justify-content:center}
+.acts{order:2;margin-top:12px;gap:6px}.res{order:3;margin:16px 0 0;gap:12px}
+.jl{display:none}.jsel{flex:1 1 100%;max-width:none}
+.acts .btn{flex:1 1 auto;padding:0 12px;font-size:14px}
+.acts .x{display:none}.acts.open .x:not([hidden]){display:inline-block}
+.moreBtn,.sumtog{display:inline-block!important}
+.stat{flex:1 1 100%;margin:2px 0 0;font-size:13px}
+.big{font-size:38px;margin-bottom:8px}.lab{margin-bottom:2px}
+body:not(.sumopen) #lines,body:not(.sumopen) .res>div+div{display:none}
+main.band{padding:16px 12px}.card{padding:14px;border-radius:12px}
+.pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fig{min-height:220px}
+.sec{margin-top:26px}.sh input{font-size:19px}
+.stack thead{display:none}.stack tbody{display:block}
+.stack tr{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr)) 36px;grid-template-areas:"c p p p d" ". t t u u" ". a r k k";gap:6px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stack td{display:block;border:0;padding:0}
+.stack td:nth-child(1){grid-area:c;padding-top:11px}.stack td:nth-child(2){grid-area:p}.stack td:nth-child(3){grid-area:t}.stack td:nth-child(4){grid-area:a}.stack td:nth-child(5){grid-area:u}.stack td:nth-child(6){grid-area:r}.stack td:nth-child(7){grid-area:k}.stack td:nth-child(8){grid-area:d}
+.stack td:nth-child(n+3):nth-child(-n+7)::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);margin:0 2px 2px}
+.stack td input,.stack td select{border-color:var(--line);min-height:42px;padding:6px 8px}
+.stack td:nth-child(2) input{font-weight:600}
+.stack td.out{font-size:16px;padding:0}
+td.chk input[type=checkbox]{margin:0}.del{width:36px;height:42px}
+.dock{padding:8px 14px;font-size:13px;gap:2px 14px}.dock .dx{display:none}
+.paper{padding:16px 14px;border-radius:4px}.jump{display:inline-block!important;margin:0 0 14px}
+.stog{display:inline-flex!important}.sec:not(.open) .sbody{display:none}
+.sh{gap:8px}.sh input[data-s]{font-size:18px}.sh .st{font-size:15px}
+.ch h2{margin:0;font-size:19px}#pcard:not(.open) .pc,#pcard:not(.open) .note{display:none}#pcard.open .ch{margin-bottom:14px}
+#pcard:not(.open) .psum{display:block;font-size:13px;color:var(--mut);white-space:nowrap;order:3;flex-basis:100%;margin-top:-4px}
+.ch{flex-wrap:wrap}
+.sec{margin-top:0;border-bottom:1px solid var(--line)}.sec .sh{border-bottom:0;padding:10px 0}.sec.open .sh{border-bottom:2px solid var(--ink)}
+#secs{margin-top:18px;border-top:1px solid var(--line)}
+}
+.moreBtn,.sumtog,.jump,.stog,.psum{display:none}
+.ch{display:flex;align-items:center;gap:10px}.ch h2{margin:0 0 14px;flex:1}
+.stog{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-width:56px;height:40px;padding:0 10px;font:600 14px "Public Sans",sans-serif;cursor:pointer;align-items:center;justify-content:center;gap:6px;flex:none}
+.stog .chev{transition:transform .2s}.open>.sh .stog .chev,.open>.ch .stog .chev{transform:rotate(180deg)}
+.sumtog{min-height:38px;font-size:14px;margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.kp .fl{transition:none}}
 </style>
 <style id="ocss"></style>
@@ -134,6 +173,7 @@ tr.off td:not(.chk){opacity:.4}
    <div>
     <div class="lab">Kunden betalar, inkl. moms och efter ROT</div>
     <div class="big num" id="betala">–</div>
+    <button class="btn sumtog" data-act="sum" aria-expanded="false">Visa detaljer</button>
     <div class="lines" id="lines"></div>
    </div>
    <div>
@@ -146,22 +186,23 @@ tr.off td:not(.chk){opacity:.4}
    <label class="jl" for="jobsel">Kalkyl</label>
    <select id="jobsel" class="jsel" aria-label="Välj sparad kalkyl"></select>
    <button class="btn" data-act="new">Ny kalkyl</button>
-   <button class="btn" data-act="dup">Kopiera</button>
-   <button class="btn" data-act="delj">Ta bort</button>
-   <button class="btn" data-act="install" id="instBtn" hidden>Installera som app</button>
+   <button class="btn x" data-act="dup">Kopiera</button>
+   <button class="btn x" data-act="delj">Ta bort</button>
+   <button class="btn x" data-act="install" id="instBtn" hidden>Installera som app</button>
    <button class="btn pri" data-act="print">Skriv ut offert / PDF</button>
-   <button class="btn" data-act="copy">Kopiera offerttext</button>
+   <button class="btn x" data-act="copy">Kopiera offerttext</button>
    <button class="btn" data-act="undo" id="undoBtn" disabled title="Ångra (Ctrl+Z)">↶ Ångra</button>
-   <button class="btn" data-act="redo" id="redoBtn" disabled title="Gör om (Ctrl+Shift+Z)">↷ Gör om</button>
-   <button class="btn" data-act="hist">Historik</button>
+   <button class="btn x" data-act="redo" id="redoBtn" disabled title="Gör om (Ctrl+Shift+Z)">↷ Gör om</button>
+   <button class="btn x" data-act="hist">Historik</button>
+   <button class="btn moreBtn" data-act="more" aria-expanded="false">Fler val</button>
    <span id="status" class="stat" aria-live="polite"></span>
   </div>
  </div>
 </header>
 <main class="band"><div class="wrap">
  <div id="v-kalkyl">
-  <section class="card">
-   <h2>Rum och parametrar</h2>
+  <section class="card" id="pcard">
+   <div class="ch"><h2>Rum och parametrar</h2><span class="psum" id="psum"></span><button class="stog" data-tog="params" aria-expanded="false" aria-label="Visa eller dölj parametrarna"><span class="chev">▾</span></button></div>
    <div class="pc"><div class="pg" id="params"></div><div><div class="fig"><svg id="plan" role="img" aria-label="Planskiss av rummet"></svg></div><p class="cap">Skissen ritas från måtten. Sätt urtaget till 0 för ett rektangulärt rum.</p></div></div>
    <p class="note">Bocka ur rader eller hela sektioner som inte ska vara med, så räknas de bort från kalkylen och offerten. Kursiva värden räknas automatiskt från rummets mått och timpriset. Skriv över ett värde för att låsa det, och tryck ⟲ för att räkna automatiskt igen. Vår kostnad per timme (lön och avgifter) används bara för att räkna marginalen och syns aldrig för kunden. Marginal på allt läggs på alla poster och syns inte som egen rad på offerten. Förifyllda priser för underentreprenörer, matta, sidoljus och badrumsinredning är uppskattningar: byt mot era egna.</p>
   </section>
@@ -190,6 +231,7 @@ tr.off td:not(.chk){opacity:.4}
   </section>
  </div>
  <div id="v-offert" hidden>
+  <button class="add jump" data-act="jump">Visa offerten ↓</button>
   <div class="ov"><div id="oform"></div><div class="paper" id="paper"></div></div>
  </div>
 </div></main>
@@ -299,14 +341,16 @@ const rowHTML=r=>`<tr id="tr-${r.id}"${on(r)?'':' class="off"'}>
 <td><div class="cell"><input class="nr" inputmode="decimal" data-r="${r.id}" data-f="pr" aria-label="À-pris"><button class="auto" data-relink="pr" data-r="${r.id}" title="Hämta pris från parametrarna" aria-label="Hämta à-pris från parametrarna igen" hidden>⟲</button></div></td>
 <td class="out" id="kp-${r.id}"></td>
 <td><button class="del" data-del="${r.id}" aria-label="Ta bort posten">×</button></td></tr>`;
-const secHTML=s=>`<section class="sec"><div class="sh">${s.rows.length?`<input type="checkbox" data-sc="${s.id}" aria-label="Ta med hela sektionen" title="Ta med eller ta bort hela sektionen">`:''}<input data-s="${s.id}" value="${esc(s.n)}" aria-label="Sektionens namn"><span class="st" id="st-${s.id}"></span></div>
-${s.rows.length?`<table class="stack"><thead><tr><th class="w-c">Med</th><th>Post</th><th class="w-t">Typ</th><th class="w-a">Antal</th><th class="w-u">Enhet</th><th class="w-p">À-pris</th><th class="w-k">Pris kund</th><th class="w-d"><span class="sr">Ta bort</span></th></tr></thead><tbody>${s.rows.map(rowHTML).join('')}</tbody></table>`:''}
-<button class="add" data-add="${s.id}">+ Lägg till post</button>${s.rows.length?'':` <button class="add" data-delsec="${s.id}">Ta bort sektionen</button>`}</section>`;
+const OPEN=new Set();
+const secHTML=s=>`<section class="sec${OPEN.has(s.id)?' open':''}" data-secid="${s.id}"><div class="sh">${s.rows.length?`<input type="checkbox" data-sc="${s.id}" aria-label="Ta med hela sektionen" title="Ta med eller ta bort hela sektionen">`:''}<input data-s="${s.id}" value="${esc(s.n)}" aria-label="Sektionens namn"><span class="st" id="st-${s.id}"></span><button class="stog" data-tog="${s.id}" aria-expanded="${OPEN.has(s.id)}" aria-label="Visa eller dölj posterna i ${esc(s.n)}"><span class="cnt">${s.rows.length}</span><span class="chev">▾</span></button></div>
+<div class="sbody">${s.rows.length?`<table class="stack"><thead><tr><th class="w-c">Med</th><th>Post</th><th class="w-t">Typ</th><th class="w-a">Antal</th><th class="w-u">Enhet</th><th class="w-p">À-pris</th><th class="w-k">Pris kund</th><th class="w-d"><span class="sr">Ta bort</span></th></tr></thead><tbody>${s.rows.map(rowHTML).join('')}</tbody></table>`:''}
+<button class="add" data-add="${s.id}">+ Lägg till post</button>${s.rows.length?'':` <button class="add" data-delsec="${s.id}">Ta bort sektionen</button>`}</div></section>`;
 
 function render(){
  $('#titel').value=S.o.titel||'';
  $('#params').innerHTML=PF.map(pField).join('')+`<div class="f calc"><label>Golvyta</label><div class="in"><output id="cg"></output><span class="u">m²</span></div></div><div class="f calc"><label>Omkrets</label><div class="in"><output id="co"></output><span class="u">m</span></div></div><div class="f calc"><label>Väggyta netto</label><div class="in"><output id="cv"></output><span class="u">m²</span></div></div><div class="f calc"><label>Takyta</label><div class="in"><output id="ct"></output><span class="u">m²</span></div></div>`;
  $('#secs').innerHTML=S.sec.map(secHTML).join('');
+ $('#pcard').classList.toggle('open',OPEN.has('params'));$('#pcard .stog').setAttribute('aria-expanded',OPEN.has('params'));
  $('#oform').innerHTML=`<div class="og2">${OF.map(oField).join('')}${firmaForm()}</div>`;
  update()}
 
@@ -356,7 +400,8 @@ const OCSS=`.ofr{font:14px/1.5 "Public Sans",Arial,sans-serif;color:#14212a;max-
 .ofr tfoot td{border-bottom:0;padding:5px 6px}.ofr tr.sum td{border-top:2px solid #14212a;font-weight:700;padding-top:9px}
 .ofr tr.pay td{font:800 18px Archivo,Arial,sans-serif;background:#eaf2f4;padding:12px 6px}
 .ofr ul{margin:0 0 8px;padding-left:18px}.ofr li{margin:3px 0;font-size:13px}.ofr .lg{max-height:64px;max-width:220px;display:block;margin-bottom:8px}
-.ofr .sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px 28px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}`;
+.ofr .sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px 28px;margin-top:44px}.ofr .sig div{border-top:1px solid #14212a;padding-top:4px;font-size:12px;color:#4a5a63}
+@media(max-width:560px){.ofr .og{grid-template-columns:1fr}.ofr .ot{font-size:24px}.ofr .oh{gap:12px}}`;
 $('#ocss').textContent=OCSS;
 
 let lastD=null;
@@ -379,14 +424,14 @@ function update(){
   const b=el.parentNode.querySelector('.auto');if(b)b.hidden=lk||!(isA?r.l0:r.r0)}
  for(const r of allRows()){const o=document.getElementById('kp-'+r.id);if(o)o.textContent=on(r)?kr(c.R[r.id].kp):'–';const tr=document.getElementById('tr-'+r.id);if(tr)tr.classList.toggle('off',!on(r))}
  for(const s of S.sec){const o=document.getElementById('st-'+s.id);const n=s.rows.filter(on).length;if(o)o.textContent=n?kr(s.rows.reduce((a,r)=>a+(on(r)?c.R[r.id].kp:0),0)):'Ej med';const cb=document.querySelector(`input[data-sc="${s.id}"]`);if(cb){cb.checked=n===s.rows.length;cb.indeterminate=n>0&&n<s.rows.length}}
- $('#cg').textContent=show(c.d.golv);$('#co').textContent=show(c.d.omkrets);$('#cv').textContent=show(c.d.vagg);$('#ct').textContent=show(c.d.tak);plan(c.d);
+ $('#psum').textContent=show(r2(c.d.golv))+' m² · '+show(S.p.timpris)+' kr/h';$('#cg').textContent=show(c.d.golv);$('#co').textContent=show(c.d.omkrets);$('#cv').textContent=show(c.d.vagg);$('#ct').textContent=show(c.d.tak);plan(c.d);
  $('#betala').textContent=kr(c.betala);
  $('#lines').innerHTML=[['Summa exkl. moms',c.ex],['Moms '+show(S.p.moms)+' %',c.moms],['Totalt inkl. moms',c.tot],['Preliminärt ROT-avdrag',-c.rot]].map(([l,v])=>`<div><span>${l}</span><b>${kr(v)}</b></div>`).join('');
  const mx=Math.max(1,...KP.map(k=>c.k[k]));
  KP.forEach((k,i)=>{document.getElementById('fl'+i).style.width=(c.k[k]/mx*100).toFixed(1)+'%';document.getElementById('kv'+i).textContent=kr(c.k[k])});
  const tbp=c.ex?show(Math.round(c.tb/c.ex*1000)/10)+' %':'–';
  $('#int').innerHTML=[['Vår kostnad',kr(c.kost)],['Täckningsbidrag',kr(c.tb)],['Marginal',tbp],['Egna timmar',show(c.tim)+' h'],['Servicebil',c.dagar+' dagar']].map(([l,v])=>`<div class="chip">${l}<b>${v}</b></div>`).join('');
- $('#dock').innerHTML=`<span>Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>Marginal <b>${tbp}</b></span><span>Egna timmar <b>${show(c.tim)} h</b></span>`;
+ $('#dock').innerHTML=`<span class="dx">Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>Marginal <b>${tbp}</b></span><span class="dx">Egna timmar <b>${show(c.tim)} h</b></span>`;
  $('#paper').innerHTML=offertBody(c)}
 
 let dt=0;
@@ -447,12 +492,12 @@ document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.del){for(const s of S.sec)s.rows=s.rows.filter(r=>r.id!==d.del);render();changed()}
- else if(d.add){const s=S.sec.find(x=>x.id===d.add);if(!s)return;const t=s.rows.length?s.rows[s.rows.length-1].t:'Material';
+ else if(d.add){const s=S.sec.find(x=>x.id===d.add);if(!s)return;OPEN.add(s.id);const t=s.rows.length?s.rows[s.rows.length-1].t:'Material';
   const r={id:uid(),n:'',t,a:1,u:t==='Arbete'?'h':'st',pr:0};if(t==='Arbete'){r.r='tim';r.r0='tim'}
   s.rows.push(r);render();changed();const el=document.querySelector(`input[data-r="${r.id}"][data-f="n"]`);if(el)el.focus()}
  else if(d.delsec){S.sec=S.sec.filter(s=>s.id!==d.delsec);render();changed()}
  else if(d.relink){const r=find(d.r);if(!r)return;if(d.relink==='a')r.l=r.l0;else r.r=r.r0;changed()}
- else if(d.act==='addsec'){S.sec.push({id:uid(),n:'Ny sektion',rows:[]});render();changed()}
+ else if(d.act==='addsec'){const ns={id:uid(),n:'Ny sektion',rows:[]};OPEN.add(ns.id);S.sec.push(ns);render();changed()}
  else if(d.act==='copy')copy();
  else if(d.act==='print'){location.hash='#offert';route();setTimeout(()=>window.print(),80)}
  else if(d.act==='new'){addJob(fromMall(),'Ny kalkyl');S=DB.jobs[DB.cur].S;S.o.titel='Ny kalkyl';render();jobList();persist();$('#titel').focus();$('#titel').select()}
@@ -463,7 +508,11 @@ document.addEventListener('click',e=>{
  else if(d.act==='export')exportAll();
  else if(d.act==='import')$('#impfile').click()
  else if(d.act==='logo')$('#logofile').click()
+ else if(d.tog){const o=!OPEN.has(d.tog);if(o)OPEN.add(d.tog);else OPEN.delete(d.tog);const box=d.tog==='params'?$('#pcard'):b.closest('.sec');box.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
  else if(d.act==='undo')undo();
+ else if(d.act==='more'){const o=b.closest('.acts').classList.toggle('open');b.textContent=o?'Färre val':'Fler val';b.setAttribute('aria-expanded',o)}
+ else if(d.act==='sum'){const o=document.body.classList.toggle('sumopen');b.textContent=o?'Dölj detaljer':'Visa detaljer';b.setAttribute('aria-expanded',o)}
+ else if(d.act==='jump'){$('#paper').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(d.act==='redo')redo();
  else if(d.act==='hist'){histRender();const dl=$('#hist');if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
  else if(d.act==='hclose'){const dl=$('#hist');if(dl.close)dl.close();else dl.removeAttribute('open')}
