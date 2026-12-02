@@ -16,7 +16,7 @@
    PICTURE: det levande resultatet – att betala stort, de fyra kundposterna som staplar
    COLOUR and TYPE: petrol (våtrum) som fält, vit yta, signalröd blyertsaccent; Archivo + Public Sans
    LAYOUT: resultatband överst, flikar Kalkyl/Kundoffert, sektioner med postrader, summeringslist i botten */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1416);--ink:light-dark(#14212a,#e6eef0);--mut:light-dark(#5b6b74,#93a5ad);--line:light-dark(#dfe5e8,#26343c);--soft:light-dark(#f2f6f7,#152026);--pet:light-dark(#0f4c5c,#0c3742);--pet2:light-dark(#0a3945,#082a33);--acc:light-dark(#d9482b,#ff7a59);--lnk:light-dark(#0f6b80,#6cc3d6);--inp:light-dark(#ffffff,#101a1e)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1416);--ink:light-dark(#14212a,#e6eef0);--mut:light-dark(#5b6b74,#93a5ad);--line:light-dark(#dfe5e8,#26343c);--soft:light-dark(#f2f6f7,#152026);--pet:light-dark(#0f4c5c,#0c3742);--pet2:light-dark(#0a3945,#082a33);--acc:light-dark(#d9482b,#ff7a59);--lnk:light-dark(#0f6b80,#6cc3d6);--inp:light-dark(#ffffff,#101a1e);--accb:light-dark(#c8401f,#ff7a59);--acci:light-dark(#ffffff,#10181b);--varn:light-dark(#a8361c,#ff8a6c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -83,6 +83,7 @@ h2{font-size:22px;margin:0 0 14px}
 .cap{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(max-width:760px){.pc{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:14px;color:var(--mut);margin:14px 0 0;max-width:70ch}
+#beskrnote{margin:-6px 0 4px}#beskrnote.warn{color:var(--varn);font-weight:600}#beskrnote .add{margin:6px 0 0;display:block}
 .sec{margin-top:32px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:4px}
 .sh input{font:700 22px Archivo,sans-serif;border:0;background:transparent;color:var(--ink);padding:4px 0;flex:1}
@@ -256,7 +257,16 @@ const r2=n=>Math.round(n*100)/100;
 let seq=0;const uid=()=>'i'+Date.now().toString(36)+(seq++).toString(36);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+n);return iso(d)};
-const BESKR='Renovering och utökning av badrum, ca 9,3 m² golvyta och 2,40 m takhöjd.\n\nI uppdraget ingår:\n– rivning av golv, väggar, tak och en innervägg\n– igensättning av dörr 90×210 och nytt sidoljus 40×190\n– nya väggar med plywood och gips, gipstak samt golv med spånskiva och rotnät\n– våtrumsmatta på golv och väggar\n– avlopp, rördragning och el\n– montering av badrumsinredning\n– bortforsling av rivningsmassor';
+/* Rummets mått i uppdragsbeskrivningen: {golvyta}, {takhöjd} och {väggyta} byts mot rummets mått på offerten,
+   så att texten stämmer när rummet ändras. Siffror som någon har skrivit själv kontrolleras mot rummet (beskrKoll). */
+const nf1=new Intl.NumberFormat('sv-SE',{maximumFractionDigits:1}),nfH=new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MATT={golvyta:d=>nf1.format(d.golv),'takhöjd':()=>nfH.format(S.p.hojdmm/1000),'väggyta':d=>nf1.format(d.vagg)};
+const fyllMatt=(t,d)=>String(t||'').replace(/\{(golvyta|takhöjd|väggyta)\}/g,(m,k)=>MATT[k](d));
+const MATTRE=[['golvyta',/(\d+(?:[.,]\d+)?)(\s*m(?:²|2)\s+golvyta)/g,d=>d.golv,'m²'],['takhöjd',/(\d+(?:[.,]\d+)?)(\s*m\s+takhöjd)/g,()=>S.p.hojdmm/1000,'m']];
+// Siffror i texten som inte stämmer med rummet, jämförda med lika många decimaler som i texten ("ca 9" stämmer med 9,32).
+const beskrKoll=(t,d)=>MATTRE.flatMap(([k,re,v,enh])=>[...String(t||'').matchAll(re)].filter(m=>{const dec=(m[1].split(/[.,]/)[1]||'').length,f=10**dec;return Math.abs(Math.round(v(d)*f)/f-num(m[1]))>1e-9}).map(m=>({k,txt:m[1]+' '+enh,ratt:MATT[k](d)+' '+enh})));
+const mattTill=t=>MATTRE.reduce((s,[k,re])=>s.replace(re,'{'+k+'}$2'),String(t||''));
+const BESKR='Renovering och utökning av badrum, ca {golvyta} m² golvyta och {takhöjd} m takhöjd.\n\nI uppdraget ingår:\n– rivning av golv, väggar, tak och en innervägg\n– igensättning av dörr 90×210 och nytt sidoljus 40×190\n– nya väggar med plywood och gips, gipstak samt golv med spånskiva och rotnät\n– våtrumsmatta på golv och väggar\n– avlopp, rördragning och el\n– montering av badrumsinredning\n– bortforsling av rivningsmassor';
 const VILLKOR='Tilläggs- och ändringsarbeten som beställaren begär ingår inte i priset och debiteras efter överenskommelse.\nFör uppdraget gäller Hantverkarformuläret 17.';
 
 function DEF(){
@@ -266,7 +276,7 @@ function DEF(){
  const S=(n,rows)=>({id:uid(),n,rows});
  return{ts:0,
  p:{lang:3787,bred:2816,ulang:2247,ubred:600,hojdmm:2400,oppningar:2.65,spill:10,timpris:730,timkost:420,pMat:15,pUE:10,marg:0,bil:450,folk:1,dag:8,moms:25,rot:true,rotPers:1,rotPct:30,rotTak:50000},
- o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',betdagar:'30',bil_Arbetskostnad:false,bil_Material:false,bil_Servicebil:false,bil_Sophantering:false,bilPris:true,pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR},
+ o:{titel:'Badrum 9,3 m² – rivning och nybygge med våtrumsmatta',kund:'',adress:'',pnr:'',bostad:'Småhus',fastighet:'',brfOrg:'',lgh:'',kund2:'',pnr2:'',andel:'50',nr:'',datum:iso(new Date()),giltig:'30',betdagar:'30',bil_Arbetskostnad:false,bil_Material:false,bil_Servicebil:false,bil_Sophantering:false,bilPris:true,pristyp:'Fast pris',utanfor:false,beskr:BESKR,villkor:VILLKOR,mattv:1},
  sec:[
   S('Förberedelse',[A('Etablering, skyddstäckning, avstängning av vatten',3),A('Planering, inköp och materialhämtning',4)]),
   S('Rivning',[A('Rivning golv (plastmatta och underlag)',6),A('Rivning väggar (tapet, panel, skivor)',10),A('Rivning tak',4),A('Rivning innervägg inkl. dörr',6),A('Rivning befintlig inredning (bänk, skåp, tvättho)',3),A('Bärning och lastning av rivningsmassor',5)]),
@@ -283,7 +293,10 @@ function DEF(){
  ]}}
 
 const clone=o=>JSON.parse(JSON.stringify(o));
-const norm=x=>{if(x.o&&x.o.betdagar===undefined){const m=/Betalningsvillkor (\d+) dagar netto\.\s*/.exec(x.o.villkor||'');x.o.betdagar=m?m[1]:'30';if(m)x.o.villkor=x.o.villkor.replace(m[0],'').trim()}const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})};if(!Array.isArray(x.sec))x.sec=D.sec;return x};
+const norm=x=>{if(x.o&&x.o.betdagar===undefined){const m=/Betalningsvillkor (\d+) dagar netto\.\s*/.exec(x.o.villkor||'');x.o.betdagar=m?m[1]:'30';if(m)x.o.villkor=x.o.villkor.replace(m[0],'').trim()}
+ // December 2026: standardtextens fasta "9,3 m² golvyta och 2,40 m takhöjd" hämtas nu från rummet.
+ if(x.o&&x.o.mattv===undefined){if(typeof x.o.beskr==='string')x.o.beskr=x.o.beskr.replace('ca 9,3 m² golvyta och 2,40 m takhöjd','ca {golvyta} m² golvyta och {takhöjd} m takhöjd');x.o.mattv=1}
+ const D=DEF();x.p={...D.p,...(x.p||{})};x.o={...D.o,...(x.o||{})};if(!Array.isArray(x.sec))x.sec=D.sec;return x};
 let STORE=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){STORE=false}
 let DB={jobs:{},cur:null,mall:null};
 try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&d.jobs)DB={mall:null,...d}}catch(e){}
@@ -330,7 +343,13 @@ const fld=(id,attr,k,l,t,w,val)=>{
  if(t==='rotp')return `<div class="f"><label for="${id}">${l}</label><div class="in"><select id="${id}" data-p="rotPers">${[1,2].map(n=>`<option value="${n}"${S.p.rotPers==n?' selected':''}>${n}</option>`).join('')}</select></div></div>`;
  const inner=t==='area'?`<textarea id="${id}" ${attr}="${k}">${esc(val)}</textarea>`:t&&t.startsWith('sel:')?`<select id="${id}" ${attr}="${k}">${t.slice(4).split('|').map(x=>`<option${x===val?' selected':''}>${x}</option>`).join('')}</select>`:`<input id="${id}" ${attr}="${k}" type="${t==='date'?'date':'text'}" value="${esc(val)}">`;
  return `<div class="f${t==='area'||w?' wide':''}"><label for="${id}">${l}</label><div class="in">${inner}</div></div>`};
-const oField=([k,l,t,w,cond])=>!l?`<h3>${k}</h3>`:cond&&!cond(S.o)?'':fld('o-'+k,'data-o',k,l,t,w,S.o[k]);
+const oField=([k,l,t,w,cond])=>!l?`<h3>${k}</h3>`:cond&&!cond(S.o)?'':fld('o-'+k,'data-o',k,l,t,w,S.o[k])+(k==='beskr'?'<p class="note wide" id="beskrnote" aria-live="polite"></p>':'');
+// Under uppdragsbeskrivningen: varning när siffrorna inte stämmer med rummet, annars vad {golvyta} och {takhöjd} blir.
+function beskrNote(d){const bn=$('#beskrnote');if(!bn)return;const fel=beskrKoll(S.o.beskr,d),har=/\{(golvyta|takhöjd|väggyta)\}/.test(S.o.beskr||'');
+ bn.classList.toggle('warn',fel.length>0);
+ bn.innerHTML=fel.length?fel.map(f=>`Texten säger ${esc(f.txt)} ${f.k}, men rummet har ${esc(f.ratt)}.`).join(' ')+' <button class="add" data-act="beskrmatt">Använd rummets mått</button>'
+  :har?`{golvyta} och {takhöjd} byts mot rummets mått på offerten, nu ${esc(MATT.golvyta(d))} m² och ${esc(MATT['takhöjd'](d))} m.`
+  :'Skriv {golvyta} eller {takhöjd} i texten, så hämtas måtten från rummet.'}
 const firmaForm=()=>`<h3>Ditt företag</h3><p class="note wide" style="margin:0">Gäller alla kalkyler.</p>${FF.map(([k,l,t,w])=>fld('fi-'+k,'data-fi',k,l,t,w,F[k])).join('')}
 <div class="f wide"><label>Logotyp</label><div class="lrow">${F.logo?`<img src="${esc(F.logo)}" alt="Logotyp" class="lgp">`:''}<button class="add" data-act="logo">${F.logo?'Byt logga':'Ladda upp logga'}</button>${F.logo?'<button class="add" data-act="logodel">Ta bort loggan</button>':''}<input type="file" id="logofile" accept="image/*" hidden></div></div>`;
 const rowHTML=r=>`<tr id="tr-${r.id}"${on(r)?'':' class="off"'}>
@@ -396,7 +415,7 @@ function offertBody(c){
  const B=bilagor(c);
  return `<div class="ofr"><div class="oh"><div>${F.logo?`<img class="lg" src="${esc(F.logo)}" alt="${esc(F.namn||'Logotyp')}">`:`<div class="of">${esc(F.namn||'Företagsnamn')}</div>`}<div class="os">${firma.map(esc).join('<br>')}</div></div><div><div class="ot">Offert</div><div class="os" style="text-align:right">${o.nr?'Nr '+esc(o.nr)+'<br>':''}Datum ${esc(o.datum)}<br>Giltig t.o.m. ${esc(addDays(o.datum,num(o.giltig)))}</div></div></div>
 <div class="og"><div><div class="ol">Beställare</div>${best.map(esc).join('<br>')}</div><div><div class="ol">Arbetsplats</div>${bost.map(esc).join('<br>')}</div></div>
-<div class="ol">Uppdrag</div><p>${esc(o.beskr)}</p>
+<div class="ol">Uppdrag</div><p>${esc(fyllMatt(o.beskr,c.d))}</p>
 <table><thead><tr><th>Post</th><th class="n">Belopp exkl. moms</th></tr></thead><tbody>${KP.map(k=>`<tr><td>${k}${B.nr[k]?` <span class="os">(se bilaga ${B.nr[k]})</span>`:''}</td><td class="n">${kr(c.k[k])}</td></tr>`).join('')}</tbody>
 <tfoot><tr class="sum"><td>Summa exkl. moms</td><td class="n">${kr(c.ex)}</td></tr><tr><td>Moms ${show(S.p.moms)} %</td><td class="n">${kr(c.moms)}</td></tr><tr><td>Totalt inkl. moms</td><td class="n">${kr(c.tot)}</td></tr>${S.p.rot?`<tr><td>Preliminärt ROT-avdrag</td><td class="n">−${kr(c.rot)}</td></tr>`:''}<tr class="pay"><td>Att betala${S.p.rot?' efter ROT-avdrag':''}</td><td class="n">${kr(c.betala)}</td></tr></tfoot></table>
 <div class="ol">Pris</div><p>${esc((PRIS[o.pristyp]||PRIS['Fast pris'])(c))} Offerten gäller till och med ${esc(addDays(o.datum,num(o.giltig)))}. Betalningsvillkor ${esc(show(num(o.betdagar)))} dagar netto.</p>
@@ -451,7 +470,7 @@ function update(){
  const tbp=c.ex?show(Math.round(c.tb/c.ex*1000)/10)+' %':'–';
  $('#int').innerHTML=[['Vår kostnad',kr(c.kost)],['Täckningsbidrag',kr(c.tb)],['Marginal',tbp],['Egna timmar',show(c.tim)+' h'],['Servicebil',c.dagar+' dagar']].map(([l,v])=>`<div class="chip">${l}<b>${v}</b></div>`).join('');
  $('#dock').innerHTML=`<span class="dx">Exkl. moms <b>${kr(c.ex)}</b></span><span>Att betala <b>${kr(c.betala)}</b></span><span>Marginal <b>${tbp}</b></span><span class="dx">Egna timmar <b>${show(c.tim)} h</b></span>`;
- $('#paper').innerHTML=offertBody(c)}
+ $('#paper').innerHTML=offertBody(c);beskrNote(c.d)}
 
 let dt=0;
 const status=t=>{$('#status').textContent=t};
@@ -517,6 +536,7 @@ document.addEventListener('click',e=>{
  else if(d.delsec){S.sec=S.sec.filter(s=>s.id!==d.delsec);render();changed()}
  else if(d.relink){const r=find(d.r);if(!r)return;if(d.relink==='a')r.l=r.l0;else r.r=r.r0;changed()}
  else if(d.act==='addsec'){const ns={id:uid(),n:'Ny sektion',rows:[]};OPEN.add(ns.id);S.sec.push(ns);render();changed()}
+ else if(d.act==='beskrmatt'){S.o.beskr=mattTill(S.o.beskr);const t=$('#o-beskr');if(t)t.value=S.o.beskr;changed()}
  else if(d.act==='copy')copy();
  else if(d.act==='print'){location.hash='#offert';route();setTimeout(()=>window.print(),80)}
  else if(d.act==='new'){addJob(fromMall(),'Ny kalkyl');S=DB.jobs[DB.cur].S;S.o.titel='Ny kalkyl';render();jobList();persist();$('#titel').focus();$('#titel').select()}
@@ -558,7 +578,7 @@ function exportAll(){const data=JSON.stringify(payload(),null,1);
 
 function copy(){
  const c=calc(),o=S.o,L=(a,b)=>a.padEnd(28,' ')+b;
- const txt=['Offert'+(o.nr?' '+o.nr:'')+' – '+o.datum,o.kund?'Kund: '+o.kund:'','',o.beskr,'',...KP.map(k=>L(k,kr(c.k[k]))),L('Summa exkl. moms',kr(c.ex)),L('Moms '+show(S.p.moms)+' %',kr(c.moms)),L('Totalt inkl. moms',kr(c.tot)),...(S.p.rot?[L('Preliminärt ROT-avdrag','−'+kr(c.rot))]:[]),L('Att betala',kr(c.betala))].filter((x,i)=>x!==''||i>1).join('\n');
+ const txt=['Offert'+(o.nr?' '+o.nr:'')+' – '+o.datum,o.kund?'Kund: '+o.kund:'','',fyllMatt(o.beskr,c.d),'',...KP.map(k=>L(k,kr(c.k[k]))),L('Summa exkl. moms',kr(c.ex)),L('Moms '+show(S.p.moms)+' %',kr(c.moms)),L('Totalt inkl. moms',kr(c.tot)),...(S.p.rot?[L('Preliminärt ROT-avdrag','−'+kr(c.rot))]:[]),L('Att betala',kr(c.betala))].filter((x,i)=>x!==''||i>1).join('\n');
  try{navigator.clipboard.writeText(txt).then(()=>status('Offerttexten är kopierad.'),()=>status('Kunde inte kopiera.'))}catch(e){status('Kunde inte kopiera.')}}
 const when=ts=>{const d=new Date(ts);return d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})};
 function histRender(){const j=DB.jobs[DB.cur],vs=(j&&j.versions)||[],tr=(DB.trash||[]).filter(t=>Date.now()-(t.deleted||0)<30*864e5);
